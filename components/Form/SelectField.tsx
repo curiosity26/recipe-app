@@ -1,4 +1,4 @@
-import { VFC } from 'react'
+import { FC } from 'react'
 import { FastField } from 'formik'
 import { FormControl, FormControlProps } from 'baseui/form-control'
 import { OptgroupsT, Option, Select, SelectProps, Value } from 'baseui/select'
@@ -16,7 +16,7 @@ export type SelectFieldProps = {
 } & Omit<FormControlProps, 'children' | 'error' | 'overrides'> &
   Omit<SelectProps, 'error' | 'options' | 'value'>
 
-export const SelectField: VFC<SelectFieldProps> = ({
+export const SelectField: FC<SelectFieldProps> = ({
   name,
   label,
   options,

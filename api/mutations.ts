@@ -1,5 +1,4 @@
-import { Amplify, API } from 'aws-amplify'
-import { useMutation, useQueryClient } from 'react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Category,
   CreateCategoryMutation,
@@ -19,128 +18,114 @@ import {
   updateCategory,
   updateRecipe,
 } from '../graphql/mutations'
-import { GRAPHQL_AUTH_MODE, GraphQLResult } from '@aws-amplify/api-graphql'
-import awsExports from '../aws-exports'
+import { request } from './client'
 import { buildSearchText } from './searchText'
-
-Amplify.configure(awsExports)
 
 export const useCreateCategory = () => {
   const queryClient = useQueryClient()
 
-  return useMutation(
-    async (category: Omit<Category, '__typename'>) => {
-      const {
-        data: { createCategory: createCategoryResult } = {},
-      } = (await API.graphql({
-        query: createCategory,
-        variables: {
-          input: category,
-        },
-        authMode: GRAPHQL_AUTH_MODE.AMAZON_COGNITO_USER_POOLS,
-      })) as GraphQLResult<CreateCategoryMutation>
+  return useMutation({
+    mutationFn: async (category: Omit<Category, '__typename'>) => {
+      const { createCategory: createCategoryResult } =
+        await request<CreateCategoryMutation>(
+          createCategory,
+          {
+            input: category,
+          },
+          'userPool',
+        )
 
       return createCategoryResult
     },
-    {
-      onSuccess: async ({ id }) => {
-        await queryClient.invalidateQueries('listCategories')
-        await queryClient.invalidateQueries(['getCategory', id])
-      },
+    onSuccess: async ({ id }) => {
+      await queryClient.invalidateQueries({ queryKey: ['listCategories'] })
+      await queryClient.invalidateQueries({ queryKey: ['getCategory', id] })
     },
-  )
+  })
 }
 
 export const useUpdateCategory = () => {
   const queryClient = useQueryClient()
 
-  return useMutation(
-    async ({ id, name }: Pick<Category, 'id' | 'name'>) => {
-      const {
-        data: { updateCategory: updateCategoryResult } = {},
-      } = (await API.graphql({
-        query: updateCategory,
-        variables: {
-          input: { id, name },
-        },
-        authMode: GRAPHQL_AUTH_MODE.AMAZON_COGNITO_USER_POOLS,
-      })) as GraphQLResult<UpdateCategoryMutation>
+  return useMutation({
+    mutationFn: async ({ id, name }: Pick<Category, 'id' | 'name'>) => {
+      const { updateCategory: updateCategoryResult } =
+        await request<UpdateCategoryMutation>(
+          updateCategory,
+          {
+            input: { id, name },
+          },
+          'userPool',
+        )
 
       return updateCategoryResult
     },
-    {
-      onSuccess: async ({ id }) => {
-        await queryClient.invalidateQueries('listCategories')
-        await queryClient.invalidateQueries(['getCategory', id])
-      },
+    onSuccess: async ({ id }) => {
+      await queryClient.invalidateQueries({ queryKey: ['listCategories'] })
+      await queryClient.invalidateQueries({ queryKey: ['getCategory', id] })
     },
-  )
+  })
 }
 
 export const useDeleteCategory = () => {
   const queryClient = useQueryClient()
 
-  return useMutation(
-    async ({ id }: Pick<Category, 'id'>) => {
-      const {
-        data: { deleteCategory: deleteCategoryResult } = {},
-      } = (await API.graphql({
-        query: deleteCategory,
-        variables: {
-          input: { id },
-        },
-        authMode: GRAPHQL_AUTH_MODE.AMAZON_COGNITO_USER_POOLS,
-      })) as GraphQLResult<DeleteCategoryMutation>
+  return useMutation({
+    mutationFn: async ({ id }: Pick<Category, 'id'>) => {
+      const { deleteCategory: deleteCategoryResult } =
+        await request<DeleteCategoryMutation>(
+          deleteCategory,
+          {
+            input: { id },
+          },
+          'userPool',
+        )
 
       return deleteCategoryResult
     },
-    {
-      onSuccess: () => queryClient.invalidateQueries('listCategories'),
-    },
-  )
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['listCategories'] }),
+  })
 }
 
 export const useCreateRecipe = () => {
   const queryClient = useQueryClient()
 
-  return useMutation(
-    async ({
+  return useMutation({
+    mutationFn: async ({
       category,
       ...recipe
     }: Omit<Recipe, '__typename' | 'id' | 'createdAt' | 'updatedAt'>) => {
-      const {
-        data: { createRecipe: createRecipeResult },
-      } = (await API.graphql({
-        query: createRecipe,
-        variables: {
-          input: {
-            ...recipe,
-            recipeCategoryId: category?.id,
-            searchText: buildSearchText(recipe),
+      const { createRecipe: createRecipeResult } =
+        await request<CreateRecipeMutation>(
+          createRecipe,
+          {
+            input: {
+              ...recipe,
+              recipeCategoryId: category?.id,
+              searchText: buildSearchText(recipe),
+            },
           },
-        },
-        authMode: GRAPHQL_AUTH_MODE.AMAZON_COGNITO_USER_POOLS,
-      })) as GraphQLResult<CreateRecipeMutation>
+          'userPool',
+        )
 
       return createRecipeResult
     },
-    {
-      onSuccess: ({ id }) => {
-        Promise.all([
-          queryClient.invalidateQueries('listRecipes'),
-          queryClient.invalidateQueries('searchRecipes'),
-          queryClient.invalidateQueries(['getRecipe', id]),
-        ])
-      },
+    onSuccess: async ({ id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['listRecipes'] }),
+        queryClient.invalidateQueries({ queryKey: ['searchRecipes'] }),
+        queryClient.invalidateQueries({ queryKey: ['getRecipe', id] }),
+      ])
     },
-  )
+  })
 }
 
 export const useUpdateRecipe = () => {
   const queryClient = useQueryClient()
 
-  return useMutation(
-    async ({ category, ...recipe }: Omit<Recipe, '__typename'>) => {
+  return useMutation({
+    mutationFn: async ({ category, ...recipe }: Omit<Recipe, '__typename'>) => {
       const input = {
         ...recipe,
         recipeCategoryId: category?.id,
@@ -149,59 +134,53 @@ export const useUpdateRecipe = () => {
       delete input.createdAt
       delete input.updatedAt
 
-      const {
-        data: { updateRecipe: updateRecipeResult },
-      } = (await API.graphql({
-        query: updateRecipe,
-        variables: {
-          input,
-        },
-        authMode: GRAPHQL_AUTH_MODE.AMAZON_COGNITO_USER_POOLS,
-      })) as GraphQLResult<UpdateRecipeMutation>
+      const { updateRecipe: updateRecipeResult } =
+        await request<UpdateRecipeMutation>(
+          updateRecipe,
+          {
+            input,
+          },
+          'userPool',
+        )
 
       return updateRecipeResult
     },
-    {
-      onSuccess: ({ id }) => {
-        Promise.all([
-          queryClient.invalidateQueries('listRecipes'),
-          queryClient.invalidateQueries('searchRecipes'),
-          queryClient.invalidateQueries(['getRecipe', id]),
-        ])
-      },
+    onSuccess: async ({ id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['listRecipes'] }),
+        queryClient.invalidateQueries({ queryKey: ['searchRecipes'] }),
+        queryClient.invalidateQueries({ queryKey: ['getRecipe', id] }),
+      ])
     },
-  )
+  })
 }
 
 export const useDeleteRecipe = () => {
   const queryClient = useQueryClient()
 
-  return useMutation(
-    async ({ id }: Pick<Recipe, 'id'>) => {
+  return useMutation({
+    mutationFn: async ({ id }: Pick<Recipe, 'id'>) => {
       const input: DeleteRecipeInput = {
         id,
       }
 
-      const {
-        data: { deleteRecipe: deleteRecipeResult },
-      } = (await API.graphql({
-        query: deleteRecipe,
-        variables: {
-          input,
-        },
-        authMode: GRAPHQL_AUTH_MODE.AMAZON_COGNITO_USER_POOLS,
-      })) as GraphQLResult<DeleteRecipeMutation>
+      const { deleteRecipe: deleteRecipeResult } =
+        await request<DeleteRecipeMutation>(
+          deleteRecipe,
+          {
+            input,
+          },
+          'userPool',
+        )
 
       return deleteRecipeResult
     },
-    {
-      onSuccess: ({ id }) => {
-        Promise.all([
-          queryClient.invalidateQueries('listRecipes'),
-          queryClient.invalidateQueries('searchRecipes'),
-          queryClient.invalidateQueries(['getRecipe', id]),
-        ])
-      },
+    onSuccess: async ({ id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['listRecipes'] }),
+        queryClient.invalidateQueries({ queryKey: ['searchRecipes'] }),
+        queryClient.invalidateQueries({ queryKey: ['getRecipe', id] }),
+      ])
     },
-  )
+  })
 }

@@ -1,4 +1,4 @@
-import { VFC } from 'react'
+import { FC } from 'react'
 import { useListRecipes } from '../../api/queries'
 import styles from '../../styles/Home.module.css'
 import Head from 'next/head'
@@ -6,9 +6,9 @@ import { Block } from 'baseui/block'
 import { SearchCard } from '../../components/Recipe/SearchCard'
 import { ScrollPagination } from '../../components/ScrollPagination'
 import { useStyletron } from 'baseui'
-import { HeadingMedium, Paragraph2 } from 'baseui/typography'
+import { HeadingMedium, ParagraphMedium } from 'baseui/typography'
 
-const RecipesPage: VFC = () => {
+const RecipesPage: FC = () => {
   const [, theme] = useStyletron()
   const {
     data: { pages } = { pages: [] },
@@ -55,14 +55,14 @@ const RecipesPage: VFC = () => {
         )}
         {isError && (
           <Block justifyContent="center" display="flex">
-            <Paragraph2>
+            <ParagraphMedium>
               Sorry, recipes could not be loaded. Please try again later.
-            </Paragraph2>
+            </ParagraphMedium>
           </Block>
         )}
         {!isLoading && !isError && !pages[0]?.items?.length && (
           <Block justifyContent="center" display="flex">
-            <Paragraph2>No recipes found</Paragraph2>
+            <ParagraphMedium>No recipes found</ParagraphMedium>
           </Block>
         )}
         <ScrollPagination

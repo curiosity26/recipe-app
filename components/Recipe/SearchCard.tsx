@@ -1,10 +1,10 @@
 import { Recipe } from '../../api'
-import { VFC } from 'react'
+import { FC } from 'react'
 import { useImage } from '../ImagePreview/useImage'
 import { StyledBody } from 'baseui/card'
 import { Button } from 'baseui/button'
 import { AspectRatioBox, AspectRatioBoxBody } from 'baseui/aspect-ratio-box'
-import { HeadingSmall, Paragraph3 } from 'baseui/typography'
+import { HeadingSmall, ParagraphSmall } from 'baseui/typography'
 import { useRouter } from 'next/router'
 import { Block } from 'baseui/block'
 import { useStyletron } from 'baseui'
@@ -14,7 +14,7 @@ export type SearchCardProps = {
   readonly recipe: Recipe
 }
 
-export const SearchCard: VFC<SearchCardProps> = ({ recipe }) => {
+export const SearchCard: FC<SearchCardProps> = ({ recipe }) => {
   const url = useImage(recipe.image)
   const router = useRouter()
   const [, theme] = useStyletron()
@@ -26,34 +26,38 @@ export const SearchCard: VFC<SearchCardProps> = ({ recipe }) => {
       display="grid"
       gridTemplateRows="max-content auto max-content 1fr auto"
       $style={{
-        border: `1px solid ${theme.colors.border}`,
+        border: `1px solid ${theme.colors.borderOpaque}`,
       }}
     >
       <AspectRatioBox aspectRatio={16 / 9}>
         <AspectRatioBoxBody
-          $style={
-            url && {
-              backgroundImage: `url(${url})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center center',
-              backgroundRepeat: 'no-repeat',
-            }
-          }
+          overrides={{
+            Block: {
+              style: url
+                ? {
+                    backgroundImage: `url(${url})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center center',
+                    backgroundRepeat: 'no-repeat',
+                  }
+                : {},
+            },
+          }}
         />
       </AspectRatioBox>
       <HeadingSmall margin="1em 0 0">{recipe.title}</HeadingSmall>
-      <Paragraph3
-        color={theme.colors.mono600}
+      <ParagraphSmall
+        color={theme.colors.contentTertiary}
         $style={{
           textTransform: 'uppercase',
         }}
       >
         {category?.name}
-      </Paragraph3>
-      <StyledBody flex="1 1">{recipe.description}</StyledBody>
+      </ParagraphSmall>
+      <StyledBody $style={{ flex: '1 1' }}>{recipe.description}</StyledBody>
       <Block>
         <Button
-          $style={{ width: '100%' }}
+          overrides={{ BaseButton: { style: { width: '100%' } } }}
           onClick={() => router.push(`/recipe/${recipe.id}`)}
         >
           View Recipe

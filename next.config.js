@@ -1,9 +1,6 @@
 module.exports = {
-  typescript: {
-    // !! WARN !!
-    // Dangerously allow production builds to successfully complete even if
-    // your project has type errors.
-    // !! WARN !!
-    ignoreBuildErrors: true,
-  },
+  // Static site: `next build` writes plain files to out/
+  output: 'export',
+  // Bundled together so baseui and the app share one styletron context
+  transpilePackages: ['baseui', 'styletron-react', 'styletron-engine-atomic'],
 }

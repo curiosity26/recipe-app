@@ -1,5 +1,5 @@
 import plur from 'plur'
-import React, { VFC } from 'react'
+import React, { FC } from 'react'
 import Head from 'next/head'
 import { Block } from 'baseui/block'
 import { useImage } from '../../components/ImagePreview/useImage'
@@ -8,24 +8,25 @@ import { Tag } from 'baseui/tag'
 import { getCookMethodLabel } from '../../components/Recipe/cookMethods'
 import { getUnitLabel } from '../../components/Recipe/unitLabels'
 import styles from './Recipe.module.css'
-import { Paragraph3, Paragraph4 } from 'baseui/typography'
+import { ParagraphSmall, ParagraphXSmall } from 'baseui/typography'
 import { useGetRecipe } from '../../api/queries'
 import { useRouter } from 'next/router'
 import { Spinner } from 'baseui/spinner'
 import Error from 'next/error'
 import { CookTimeUnit } from '../../api'
 
-const RecipePage: VFC = () => {
+const RecipePage: FC = () => {
   const [, theme] = useStyletron()
   const router = useRouter()
-  const { data: recipe, isLoading } = useGetRecipe({
-    id: router.query.id as string,
-    throwIfNotFound: true,
-  })
+  const {
+    data: recipe,
+    isLoading,
+    isError,
+  } = useGetRecipe(router.query.id as string)
 
   const image = useImage(recipe?.image)
 
-  if (isLoading) {
+  if (!router.isReady || isLoading) {
     return (
       <Block
         display="flex"
@@ -38,7 +39,11 @@ const RecipePage: VFC = () => {
     )
   }
 
-  if (!isLoading && (!recipe || router.query.id !== recipe?.id)) {
+  if (isError) {
+    return <Error statusCode={500} title="This recipe could not be loaded" />
+  }
+
+  if (!recipe) {
     return <Error statusCode={404} />
   }
 
@@ -78,9 +83,9 @@ const RecipePage: VFC = () => {
           <Block display="flex" alignItems="center">
             {recipe.category && (
               <Block className={styles.category} flex="1 1 auto">
-                <Paragraph3 color={theme.colors.contentSecondary}>
+                <ParagraphSmall color={theme.colors.contentSecondary}>
                   {recipe.category.name}
-                </Paragraph3>
+                </ParagraphSmall>
               </Block>
             )}
             {hasKeywords && (
@@ -175,7 +180,7 @@ const RecipePage: VFC = () => {
         </Block>
 
         <div className={styles.subtitle}>Instructions</div>
-        {recipe.steps
+        {[...recipe.steps]
           .sort((a, b) => {
             if (a.order > b.order) return 1
             if (a.order < b.order) return -1
@@ -195,7 +200,7 @@ const RecipePage: VFC = () => {
           justifyContent="center"
           padding={theme.sizing.scale600}
         >
-          <Paragraph4>&copy; 2021. All Rights Reserved</Paragraph4>
+          <ParagraphXSmall>&copy; 2021. All Rights Reserved</ParagraphXSmall>
         </Block>
       </Block>
     </Block>

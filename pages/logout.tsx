@@ -1,10 +1,10 @@
-import { useEffect, VFC } from 'react'
+import { useEffect, FC } from 'react'
 import { useRouter } from 'next/router'
 import { Block } from 'baseui/block'
 import { Spinner } from 'baseui/spinner'
 import { useAuth } from '../components/Authenticator'
 
-const Logout: VFC = () => {
+const Logout: FC = () => {
   const router = useRouter()
   const auth = useAuth()
 

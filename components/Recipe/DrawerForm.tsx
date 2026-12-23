@@ -1,4 +1,4 @@
-import { VFC } from 'react'
+import { FC } from 'react'
 import {
   Category,
   CookMethod,
@@ -30,12 +30,17 @@ const validationSchema = Yup.object({
   title: Yup.string().required('Recipe title is required'),
 })
 
-export type DrawerFormProps = Pick<Recipe, 'id'> & DrawerProps
+const blankRecipe = {
+  ingredients: [{ measurement: 1, unit: Unit.CUP, description: '' }],
+  steps: [{ order: 0, instruction: '' }],
+} as Recipe
 
-export const DrawerForm: VFC<DrawerFormProps> = ({ id, ...drawerProps }) => {
+export type DrawerFormProps = { readonly id?: string } & Partial<DrawerProps>
+
+export const DrawerForm: FC<DrawerFormProps> = ({ id, ...drawerProps }) => {
   const [, theme] = useStyletron()
   const { data: { pages } = { pages: [] } } = useListCategories({ limit: 100 })
-  const { data: activeRecipe } = useGetRecipe({ id })
+  const { data: activeRecipe = blankRecipe } = useGetRecipe(id)
   const createRecipe = useCreateRecipe()
   const updateRecipe = useUpdateRecipe()
 
@@ -128,14 +133,11 @@ export const DrawerForm: VFC<DrawerFormProps> = ({ id, ...drawerProps }) => {
                   }),
                 )}
                 value={(value: CookMethod[] = []) =>
-                  value?.map(
-                    (method) =>
-                      ({
-                        id: method,
-                        label: cookMethodLabels[method],
-                        value: method,
-                      } ?? []),
-                  )
+                  value?.map((method) => ({
+                    id: method,
+                    label: cookMethodLabels[method],
+                    value: method,
+                  }))
                 }
               />
               <FormControl
@@ -337,7 +339,7 @@ export const DrawerForm: VFC<DrawerFormProps> = ({ id, ...drawerProps }) => {
                             {value?.length > 1 ? (
                               <Button
                                 type="button"
-                                kind={KIND.minimal}
+                                kind={KIND.tertiary}
                                 size={SIZE.compact}
                                 onClick={() =>
                                   setFieldValue(
@@ -365,9 +367,7 @@ export const DrawerForm: VFC<DrawerFormProps> = ({ id, ...drawerProps }) => {
                             { measurement: 1, unit: Unit.CUP, description: '' },
                           ])
                         }
-                        $style={{
-                          width: '100%',
-                        }}
+                        overrides={{ BaseButton: { style: { width: '100%' } } }}
                       >
                         <Plus /> Add Ingredient
                       </Button>
@@ -386,8 +386,8 @@ export const DrawerForm: VFC<DrawerFormProps> = ({ id, ...drawerProps }) => {
                         <List
                           removable={value.length > 1}
                           removableByMove={value.length > 1}
-                          items={value
-                            ?.sort((a, b) => {
+                          items={[...value]
+                            .sort((a, b) => {
                               if (a.order > b.order) return 1
                               if (a.order < b.order) return -1
                               return 0
@@ -423,8 +423,8 @@ export const DrawerForm: VFC<DrawerFormProps> = ({ id, ...drawerProps }) => {
                               { instruction: '', order: value.length },
                             ])
                           }
-                          $style={{
-                            width: '100%',
+                          overrides={{
+                            BaseButton: { style: { width: '100%' } },
                           }}
                         >
                           <Plus /> Add Step
@@ -437,10 +437,8 @@ export const DrawerForm: VFC<DrawerFormProps> = ({ id, ...drawerProps }) => {
               <Block paddingTop={theme.sizing.scale600}>
                 <Button
                   type="submit"
-                  isLoading={createRecipe.isLoading || updateRecipe.isLoading}
-                  $style={{
-                    width: '100%',
-                  }}
+                  isLoading={createRecipe.isPending || updateRecipe.isPending}
+                  overrides={{ BaseButton: { style: { width: '100%' } } }}
                 >
                   {activeRecipe?.id ? 'Update' : 'Create'}
                 </Button>

@@ -1,11 +1,13 @@
 import { LightTheme, BaseProvider } from 'baseui'
 import { Provider as StyletronProvider } from 'styletron-react'
-import { QueryClient, QueryClientProvider } from 'react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { styletron } from '../styletron'
+import '@aws-amplify/ui-react/styles.css'
 import '../styles/globals.css'
+import '../api/client'
 import { AuthContextProvider } from '../components/Authenticator'
 import { Nav } from '../components/Nav'
-import { ReactQueryDevtools } from 'react-query/devtools'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 const client = new QueryClient()
 

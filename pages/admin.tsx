@@ -1,17 +1,13 @@
 import Head from 'next/head'
-import Amplify from 'aws-amplify'
 import { withAuthenticator } from '../components/Authenticator'
-import awsExports from '../aws-exports'
-import { Key, useState, VFC } from 'react'
+import { Key, useState, FC } from 'react'
 import { Tabs, Tab } from 'baseui/tabs-motion'
 import { CategoriesTab } from '../components/Category/tab'
 import { RecipeTab } from '../components/Recipe/tab'
 import { Block } from 'baseui/block'
 import { useRouter } from 'next/router'
 
-Amplify.configure({ ...awsExports, ssr: true })
-
-const AdminPage: VFC = () => {
+const AdminPage: FC = () => {
   const router = useRouter()
   const [activeKey, setActiveKey] = useState<Key>('0')
 

@@ -1,19 +1,15 @@
 import Head from 'next/head'
-import Amplify from 'aws-amplify'
-import awsExports from '../aws-exports'
 import styles from '../styles/Home.module.css'
 import { useSearchRecipes } from '../api/queries'
 import { useEffect, useState } from 'react'
 import { Input } from 'baseui/input'
 import { useStyletron } from 'baseui'
 import { Block } from 'baseui/block'
-import { Paragraph2 } from 'baseui/typography'
+import { ParagraphMedium } from 'baseui/typography'
 import { motion } from 'framer-motion'
 import { SearchCard } from '../components/Recipe/SearchCard'
 import { Search, Spinner } from 'baseui/icon'
 import { ScrollPagination } from '../components/ScrollPagination'
-
-Amplify.configure({ ...awsExports, ssr: true })
 
 const MotionBlock = motion(Block)
 
@@ -99,11 +95,11 @@ export default function Home() {
           </Block>
           {(isError || (isSuccess && !pages[0]?.items?.length)) && (
             <Block gridArea="result" display="flex" justifyContent="center">
-              <Paragraph2>
+              <ParagraphMedium>
                 {isError
                   ? 'Sorry, search is not working right now. Please try again later.'
                   : `No recipes found for "${query.trim()}"`}
-              </Paragraph2>
+              </ParagraphMedium>
             </Block>
           )}
           {pages[0]?.items?.length > 0 && (

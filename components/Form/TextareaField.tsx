@@ -1,6 +1,6 @@
 import { FormControl, FormControlProps } from 'baseui/form-control'
 import { Textarea, TextareaProps } from 'baseui/textarea'
-import { VFC } from 'react'
+import { FC } from 'react'
 import { FastField } from 'formik'
 
 export type TextareaFieldProps = {
@@ -10,7 +10,7 @@ export type TextareaFieldProps = {
 } & Omit<FormControlProps, 'children' | 'overrides' | 'error'> &
   Omit<TextareaProps, 'error' | 'value'>
 
-export const TextareaField: VFC<TextareaFieldProps> = ({
+export const TextareaField: FC<TextareaFieldProps> = ({
   name,
   label,
   controlOverrides,

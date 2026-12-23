@@ -50,10 +50,8 @@ export const CategoriesTab: FC<CategoriesTabProps> = () => {
     Category,
     '__typename'
   > | null>(null)
-  const [
-    confirmDeleteCategory,
-    setConfirmDeleteCategory,
-  ] = useState<Category | null>(null)
+  const [confirmDeleteCategory, setConfirmDeleteCategory] =
+    useState<Category | null>(null)
 
   return (
     <>
@@ -97,10 +95,8 @@ export const CategoriesTab: FC<CategoriesTabProps> = () => {
             </FastField>
             <Button
               type="submit"
-              isLoading={createCategory.isLoading || updateCategory.isLoading}
-              $style={{
-                width: '100%',
-              }}
+              isLoading={createCategory.isPending || updateCategory.isPending}
+              overrides={{ BaseButton: { style: { width: '100%' } } }}
             >
               {activeCategory?.id ? 'Update' : 'Create'}
             </Button>
@@ -125,7 +121,7 @@ export const CategoriesTab: FC<CategoriesTabProps> = () => {
           </ModalButton>
           <ModalButton
             autoFocus
-            isLoading={deleteCategory.isLoading}
+            isLoading={deleteCategory.isPending}
             onClick={() => {
               deleteCategory
                 .mutateAsync(confirmDeleteCategory)
@@ -149,14 +145,14 @@ export const CategoriesTab: FC<CategoriesTabProps> = () => {
                   category.name,
                   <Block display="flex" justifyContent="flex-end" width="100%">
                     <Button
-                      kind={KIND.minimal}
+                      kind={KIND.tertiary}
                       onClick={() => setActiveCategory(category)}
                       size={SIZE.compact}
                     >
                       Edit
                     </Button>
                     <Button
-                      kind={KIND.minimal}
+                      kind={KIND.tertiary}
                       size={SIZE.compact}
                       onClick={() => setConfirmDeleteCategory(category)}
                     >

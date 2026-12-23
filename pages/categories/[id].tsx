@@ -1,4 +1,4 @@
-import { VFC } from 'react'
+import { FC } from 'react'
 import { useRouter } from 'next/router'
 import Error from 'next/error'
 import { useGetCategory, useListRecipes } from '../../api/queries'
@@ -8,9 +8,9 @@ import { Block } from 'baseui/block'
 import { SearchCard } from '../../components/Recipe/SearchCard'
 import { ScrollPagination } from '../../components/ScrollPagination'
 import { useStyletron } from 'baseui'
-import { HeadingMedium, Paragraph2 } from 'baseui/typography'
+import { HeadingMedium, ParagraphMedium } from 'baseui/typography'
 
-const CategoryPage: VFC = () => {
+const CategoryPage: FC = () => {
   const [, theme] = useStyletron()
   const router = useRouter()
   const { id } = router.query
@@ -24,6 +24,7 @@ const CategoryPage: VFC = () => {
     fetchNextPage,
     hasNextPage,
   } = useListRecipes({
+    enabled: router.isReady,
     filter: {
       recipeCategoryId: {
         eq: id as string,
@@ -31,7 +32,7 @@ const CategoryPage: VFC = () => {
     },
   })
 
-  if (!category && !categoryIsLoading) {
+  if (router.isReady && category === null && !categoryIsLoading) {
     return <Error statusCode={404} />
   }
 
@@ -72,14 +73,16 @@ const CategoryPage: VFC = () => {
         )}
         {isError && (
           <Block justifyContent="center" display="flex">
-            <Paragraph2>
+            <ParagraphMedium>
               Sorry, recipes could not be loaded. Please try again later.
-            </Paragraph2>
+            </ParagraphMedium>
           </Block>
         )}
         {!isLoading && !isError && !pages[0]?.items?.length && (
           <Block justifyContent="center" display="flex">
-            <Paragraph2>No recipes found in "{category?.name}"</Paragraph2>
+            <ParagraphMedium>
+              No recipes found in "{category?.name}"
+            </ParagraphMedium>
           </Block>
         )}
         <ScrollPagination

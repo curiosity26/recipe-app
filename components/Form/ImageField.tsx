@@ -1,4 +1,4 @@
-import { VFC } from 'react'
+import { FC } from 'react'
 import { FastField, FastFieldProps } from 'formik'
 import { ImagePreview } from '../ImagePreview'
 import { ImageUploader } from '../ImageUploader'
@@ -7,7 +7,7 @@ export type ImageFieldProps = {
   readonly name: string
 }
 
-export const ImageField: VFC<ImageFieldProps> = ({ name }) => {
+export const ImageField: FC<ImageFieldProps> = ({ name }) => {
   return (
     <FastField name={name}>
       {({

@@ -1,6 +1,5 @@
-import { InitialDataFunction, useInfiniteQuery, useQuery } from 'react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
-  Category,
   GetCategoryQuery,
   GetRecipeQuery,
   ListCategorysQuery,
@@ -9,20 +8,17 @@ import {
   ListRecipesQueryVariables,
   ModelRecipeFilterInput,
   Recipe,
-  Unit,
 } from './models'
-import { Amplify, API } from 'aws-amplify'
 import {
   getCategory,
   getRecipe,
   listCategorys,
   listRecipes,
 } from '../graphql/queries'
-import { GRAPHQL_AUTH_MODE, GraphQLResult } from '@aws-amplify/api-graphql'
-import awsExports from '../aws-exports'
+import { request } from './client'
 import { buildSearchFilter } from './searchText'
 
-Amplify.configure(awsExports)
+const firstPage = null as string | null
 
 export type UseListCategoriesOptions = Pick<
   ListCategorysQueryVariables,
@@ -32,44 +28,32 @@ export type UseListCategoriesOptions = Pick<
 export const useListCategories = ({
   filter,
   limit = 24,
-}: UseListCategoriesOptions = {}) => {
-  return useInfiniteQuery(
-    ['listCategories', filter, limit],
-    async (context) => {
-      const {
-        data: { listCategorys: listCategorysResult },
-      } = (await API.graphql({
-        query: listCategorys,
-        variables: {
-          filter,
-          limit,
-          nextToken: context.pageParam,
-        },
-      })) as GraphQLResult<ListCategorysQuery>
+}: UseListCategoriesOptions = {}) =>
+  useInfiniteQuery({
+    queryKey: ['listCategories', filter, limit],
+    queryFn: async ({ pageParam }) => {
+      const data = await request<ListCategorysQuery>(listCategorys, {
+        filter,
+        limit,
+        nextToken: pageParam,
+      })
 
-      return listCategorysResult
+      return data.listCategorys
     },
-    {
-      getNextPageParam: ({ nextToken }) => nextToken,
-      getPreviousPageParam: ({ nextToken }) => nextToken,
-    },
-  )
-}
-
-export const useGetCategory = (id: string) => {
-  return useQuery(['getCategory', id], async () => {
-    const {
-      data: { getCategory: getCategoryResult },
-    } = (await API.graphql({
-      query: getCategory,
-      variables: {
-        id,
-      },
-    })) as GraphQLResult<GetCategoryQuery>
-
-    return getCategoryResult
+    initialPageParam: firstPage,
+    getNextPageParam: ({ nextToken }) => nextToken,
   })
-}
+
+export const useGetCategory = (id?: string | null) =>
+  useQuery({
+    queryKey: ['getCategory', id],
+    queryFn: async () => {
+      const data = await request<GetCategoryQuery>(getCategory, { id })
+
+      return data.getCategory ?? null
+    },
+    enabled: !!id,
+  })
 
 type RecipePage = ListRecipesQuery['listRecipes']
 
@@ -80,19 +64,17 @@ type RecipePage = ListRecipesQuery['listRecipes']
 const fetchRecipePage = async (
   filter: ModelRecipeFilterInput | undefined,
   limit: number,
-  pageParam?: string | null,
+  pageParam: string | null,
 ): Promise<RecipePage> => {
   const items = []
   let nextToken = pageParam
 
   do {
-    const {
-      data: { listRecipes: page },
-    } = (await API.graphql({
-      query: listRecipes,
-      variables: { filter, limit: filter ? 100 : limit, nextToken },
-      authMode: GRAPHQL_AUTH_MODE.API_KEY,
-    })) as GraphQLResult<ListRecipesQuery>
+    const { listRecipes: page } = await request<ListRecipesQuery>(listRecipes, {
+      filter,
+      limit: filter ? 100 : limit,
+      nextToken,
+    })
 
     items.push(...(page.items ?? []))
     nextToken = page.nextToken
@@ -104,74 +86,41 @@ const fetchRecipePage = async (
 export const useSearchRecipes = (query: string = '', limit: number = 24) => {
   const search = query.trim().toLowerCase()
 
-  return useInfiniteQuery(
-    ['searchRecipes', search, limit],
-    ({ pageParam }) =>
+  return useInfiniteQuery({
+    queryKey: ['searchRecipes', search, limit],
+    queryFn: ({ pageParam }) =>
       fetchRecipePage(buildSearchFilter(search), limit, pageParam),
-    {
-      enabled: search.length > 0,
-      getNextPageParam: ({ nextToken }) => nextToken,
-    },
-  )
+    enabled: search.length > 0,
+    initialPageParam: firstPage,
+    getNextPageParam: ({ nextToken }) => nextToken,
+  })
 }
 
-export type UseListRecipes = Pick<ListRecipesQueryVariables, 'filter' | 'limit'>
+export type UseListRecipes = Pick<
+  ListRecipesQueryVariables,
+  'filter' | 'limit'
+> & { readonly enabled?: boolean }
 
-export const useListRecipes = ({ filter, limit = 24 }: UseListRecipes = {}) => {
-  return useInfiniteQuery(
-    ['listRecipes', filter, limit],
-    ({ pageParam }) => fetchRecipePage(filter, limit, pageParam),
-    {
-      getNextPageParam: ({ nextToken }) => nextToken,
+export const useListRecipes = ({
+  filter,
+  limit = 24,
+  enabled = true,
+}: UseListRecipes = {}) =>
+  useInfiniteQuery({
+    enabled,
+    queryKey: ['listRecipes', filter, limit],
+    queryFn: ({ pageParam }) => fetchRecipePage(filter, limit, pageParam),
+    initialPageParam: firstPage,
+    getNextPageParam: ({ nextToken }) => nextToken,
+  })
+
+export const useGetRecipe = (id?: string) =>
+  useQuery({
+    queryKey: ['getRecipe', id],
+    queryFn: async (): Promise<Recipe | null> => {
+      const data = await request<GetRecipeQuery>(getRecipe, { id })
+
+      return (data.getRecipe as Recipe) ?? null
     },
-  )
-}
-
-export const useGetRecipe = ({
-  id,
-  throwIfNotFound = false,
-}: Pick<Recipe, 'id'> & { readonly throwIfNotFound?: boolean }) => {
-  return useQuery(
-    ['getRecipe', id],
-    async (): Promise<Recipe | null> => {
-      if (!id) {
-        if (throwIfNotFound) {
-          throw new Error('No ID provided')
-        }
-
-        return {
-          ingredients: [
-            {
-              measurement: 1,
-              unit: Unit.CUP,
-              description: '',
-            },
-          ],
-          steps: [{ order: 0, instruction: '' }],
-        } as Recipe
-      }
-      const { data: { getRecipe: getRecipesResult } = {} } = (await API.graphql(
-        {
-          query: getRecipe,
-          variables: {
-            id,
-          },
-        },
-      )) as GraphQLResult<GetRecipeQuery>
-
-      return getRecipesResult
-    },
-    {
-      initialData: {
-        ingredients: [
-          {
-            measurement: 1,
-            unit: Unit.CUP,
-            description: '',
-          },
-        ],
-        steps: [{ order: 0, instruction: '' }],
-      } as Recipe,
-    },
-  )
-}
+    enabled: !!id,
+  })

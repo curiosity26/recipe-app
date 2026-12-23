@@ -1,5 +1,4 @@
-import { useEffect, useState, VFC } from 'react'
-import { Storage } from 'aws-amplify'
+import { FC } from 'react'
 import { AspectRatioBox, AspectRatioBoxBody } from 'baseui/aspect-ratio-box'
 import { Button, SHAPE, SIZE } from 'baseui/button'
 import { useStyletron } from 'baseui'
@@ -10,7 +9,7 @@ export type ImagePreviewProps = {
   readonly onRemove?: () => void
 }
 
-export const ImagePreview: VFC<ImagePreviewProps> = ({
+export const ImagePreview: FC<ImagePreviewProps> = ({
   fileKey: key,
   onRemove = () => {},
 }) => {
@@ -20,14 +19,18 @@ export const ImagePreview: VFC<ImagePreviewProps> = ({
   return (
     <AspectRatioBox aspectRatio={16 / 9}>
       <AspectRatioBoxBody
-        $style={
-          url && {
-            backgroundImage: `url(${url})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center center',
-            backgroundRepeat: 'no-repeat',
-          }
-        }
+        overrides={{
+          Block: {
+            style: url
+              ? {
+                  backgroundImage: `url(${url})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center center',
+                  backgroundRepeat: 'no-repeat',
+                }
+              : {},
+          },
+        }}
         padding={theme.sizing.scale600}
       >
         <Button shape={SHAPE.pill} onClick={() => onRemove()} size={SIZE.mini}>

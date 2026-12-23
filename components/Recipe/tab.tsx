@@ -1,4 +1,4 @@
-import { useState, VFC } from 'react'
+import { useState, FC } from 'react'
 import { Recipe } from '../../api'
 import { useListCategories, useListRecipes } from '../../api/queries'
 import { Block } from 'baseui/block'
@@ -18,7 +18,7 @@ import {
 import { useRouter } from 'next/router'
 import { ScrollPagination } from '../ScrollPagination'
 
-export const RecipeTab: VFC = () => {
+export const RecipeTab: FC = () => {
   const router = useRouter()
   const {
     data: { pages } = { pages: [] },
@@ -74,7 +74,7 @@ export const RecipeTab: VFC = () => {
           </ModalButton>
           <ModalButton
             autoFocus
-            isLoading={deleteRecipe.isLoading}
+            isLoading={deleteRecipe.isPending}
             onClick={() => {
               deleteRecipe
                 .mutateAsync(confirmDeleteRecipe)
@@ -96,21 +96,21 @@ export const RecipeTab: VFC = () => {
                   recipe.title,
                   <Block display="flex" justifyContent="flex-end" width="100%">
                     <Button
-                      kind={KIND.minimal}
+                      kind={KIND.tertiary}
                       size={SIZE.compact}
                       onClick={() => router.push(`/recipe/${recipe.id}`)}
                     >
                       View
                     </Button>
                     <Button
-                      kind={KIND.minimal}
+                      kind={KIND.tertiary}
                       size={SIZE.compact}
                       onClick={() => setActiveRecipe(recipe)}
                     >
                       Edit
                     </Button>
                     <Button
-                      kind={KIND.minimal}
+                      kind={KIND.tertiary}
                       size={SIZE.compact}
                       onClick={() => setConfirmDeleteRecipe(recipe)}
                     >

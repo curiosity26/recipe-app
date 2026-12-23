@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, VFC } from 'react'
+import { useEffect, useMemo, useState, FC } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '../Authenticator'
 import { AppNavBar, NavItemT, setItemActive } from 'baseui/app-nav-bar'
 import { useListCategories } from '../../api/queries'
 import { ChevronDown, Delete } from 'baseui/icon'
 
-export const Nav: VFC = () => {
+export const Nav: FC = () => {
   const router = useRouter()
   const auth = useAuth()
   const username = useMemo(() => auth.user?.username ?? 'Anonymous', [

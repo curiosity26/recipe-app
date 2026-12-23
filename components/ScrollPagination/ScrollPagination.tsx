@@ -1,4 +1,4 @@
-import { useEffect, useRef, VFC } from 'react'
+import { useEffect, useRef, FC } from 'react'
 import { Block } from 'baseui/block'
 import { Spinner } from 'baseui/spinner'
 import { useStyletron } from 'baseui'
@@ -9,7 +9,7 @@ export type ScrollPaginationProps = {
   readonly complete?: boolean
 }
 
-export const ScrollPagination: VFC<ScrollPaginationProps> = ({
+export const ScrollPagination: FC<ScrollPaginationProps> = ({
   onPage,
   loading = false,
   complete = false,
@@ -52,7 +52,7 @@ export const ScrollPagination: VFC<ScrollPaginationProps> = ({
       padding={theme.sizing.scale600}
       ref={ref}
     >
-      {loading && <Spinner size={theme.sizing.scale800} />}
+      {loading && <Spinner $size={theme.sizing.scale800} />}
     </Block>
   )
 }

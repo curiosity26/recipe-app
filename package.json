@@ -4,34 +4,34 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && next export",
-    "start": "next start"
+    "build": "next build",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@aws-amplify/ui-react": "^1.0.7",
-    "@types/styletron-engine-atomic": "^1.1.0",
-    "@types/styletron-react": "^5.0.2",
-    "@types/styletron-standard": "^2.0.1",
-    "aws-amplify": "^3.3.27",
-    "baseui": "^9.112.0",
-    "formik": "^2.2.6",
-    "framer-motion": "^4.1.5",
-    "next": "10.1.3",
-    "plur": "^4.0.0",
-    "prettier": "^2.2.1",
-    "react": "17.0.2",
-    "react-dom": "17.0.2",
-    "react-query": "^3.13.10",
-    "styletron-engine-atomic": "^1.4.7",
-    "styletron-react": "^6.0.1",
-    "yup": "^0.32.9"
+    "@aws-amplify/ui-react": "^6.15.8",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query-devtools": "^5.108.9",
+    "aws-amplify": "^6.22.3",
+    "baseui": "^18.2.0",
+    "formik": "^2.4.9",
+    "framer-motion": "^15.0.3",
+    "next": "^16.5.3",
+    "plur": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "styletron-engine-atomic": "^1.6.2",
+    "styletron-react": "^6.1.1",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
-    "@types/next": "^9.0.0",
-    "@types/node": "^14.14.41",
-    "@types/react": "^17.0.3",
-    "eslint-plugin-baseui": "^9.112.0",
-    "typescript": "^4.2.4"
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/styletron-engine-atomic": "^1.1.1",
+    "@types/styletron-react": "^5.0.3",
+    "@types/styletron-standard": "^2.0.2",
+    "prettier": "^2.2.1",
+    "typescript": "~5.9.0"
   },
   "prettier": {
     "bracketSpacing": true,
@@ -39,5 +39,8 @@
     "semi": false,
     "singleQuote": true,
     "trailingComma": "all"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

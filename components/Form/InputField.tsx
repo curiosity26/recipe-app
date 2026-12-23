@@ -1,4 +1,4 @@
-import { VFC } from 'react'
+import { FC } from 'react'
 import { FormControl, FormControlProps } from 'baseui/form-control'
 import { Input, InputProps } from 'baseui/input'
 import { FastField } from 'formik'
@@ -10,7 +10,7 @@ export type InputFieldProps = {
 } & Omit<FormControlProps, 'error' | 'children' | 'overrides'> &
   Omit<InputProps, 'overrides'>
 
-export const InputField: VFC<InputFieldProps> = ({
+export const InputField: FC<InputFieldProps> = ({
   name,
   label,
   controlOverrides,

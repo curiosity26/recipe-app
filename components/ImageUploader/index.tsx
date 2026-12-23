@@ -1,15 +1,7 @@
-import { useState, VFC } from 'react'
-import { Storage } from 'aws-amplify'
-import { FileUploader } from 'baseui/file-uploader'
-
-export const generateRandomFileKey = (): string =>
-  Array.from({ length: 20 }, () =>
-    String.fromCharCode(
-      65 +
-        (Math.random() > 0.5 ? 32 : 0) +
-        Number((26 * Math.random()).toFixed(0)),
-    ),
-  ).join('')
+import { useState, FC } from 'react'
+import { uploadData } from 'aws-amplify/storage'
+import { FileUploaderBasic } from 'baseui/file-uploader-basic'
+import { imagePath } from '../../api/images'
 
 export type ImageUploaderProps = {
   readonly errorMessage?: string
@@ -17,27 +9,32 @@ export type ImageUploaderProps = {
   readonly onComplete?: (key: string) => void
 }
 
-export const ImageUploader: VFC<ImageUploaderProps> = ({
+export const ImageUploader: FC<ImageUploaderProps> = ({
   errorMessage,
   onError = () => {},
   onComplete = () => {},
 }) => {
   const [progress, setProgress] = useState(0)
   return (
-    <FileUploader
+    <FileUploaderBasic
       errorMessage={errorMessage}
       accept={['image/*']}
       onDrop={([file]) => {
         if (!file) return
         const ext = file.name.split('.').pop()
-        const key = generateRandomFileKey()
+        const key = `${crypto.randomUUID()}.${ext}`
 
-        Storage.put(`${key}.${ext}`, file, {
-          progressCallback: (progress) => {
-            setProgress((progress.loaded / progress.total) * 100)
+        uploadData({
+          path: imagePath(key),
+          data: file,
+          options: {
+            contentType: file.type,
+            onProgress: ({ transferredBytes, totalBytes }) => {
+              if (totalBytes) setProgress((transferredBytes / totalBytes) * 100)
+            },
           },
         })
-          .then(({ key }: { readonly key: string }) => onComplete(key))
+          .result.then(() => onComplete(key))
           .catch((e) => onError(e))
       }}
       progressAmount={progress}
