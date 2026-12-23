@@ -17,6 +17,7 @@ export type CreateRecipeInput = {
   steps: Array< StepInput | null >,
   keywords?: Array< string | null > | null,
   servings?: number | null,
+  searchText?: string | null,
 };
 
 export enum CookTimeUnit {
@@ -79,6 +80,7 @@ export type ModelRecipeConditionInput = {
   recipeCategoryId?: ModelIDInput | null,
   keywords?: ModelStringInput | null,
   servings?: ModelIntInput | null,
+  searchText?: ModelStringInput | null,
   and?: Array< ModelRecipeConditionInput | null > | null,
   or?: Array< ModelRecipeConditionInput | null > | null,
   not?: ModelRecipeConditionInput | null,
@@ -233,6 +235,7 @@ export type UpdateRecipeInput = {
   steps?: Array< StepInput | null > | null,
   keywords?: Array< string | null > | null,
   servings?: number | null,
+  searchText?: string | null,
 };
 
 export type DeleteRecipeInput = {
@@ -260,106 +263,6 @@ export type DeleteCategoryInput = {
   id?: string | null,
 };
 
-export type SearchableRecipeFilterInput = {
-  id?: SearchableIDFilterInput | null,
-  title?: SearchableStringFilterInput | null,
-  description?: SearchableStringFilterInput | null,
-  image?: SearchableStringFilterInput | null,
-  cookTime?: SearchableFloatFilterInput | null,
-  prepTime?: SearchableFloatFilterInput | null,
-  recipeCategoryId?: SearchableIDFilterInput | null,
-  keywords?: SearchableStringFilterInput | null,
-  servings?: SearchableIntFilterInput | null,
-  and?: Array< SearchableRecipeFilterInput | null > | null,
-  or?: Array< SearchableRecipeFilterInput | null > | null,
-  not?: SearchableRecipeFilterInput | null,
-};
-
-export type SearchableIDFilterInput = {
-  ne?: string | null,
-  gt?: string | null,
-  lt?: string | null,
-  gte?: string | null,
-  lte?: string | null,
-  eq?: string | null,
-  match?: string | null,
-  matchPhrase?: string | null,
-  matchPhrasePrefix?: string | null,
-  multiMatch?: string | null,
-  exists?: boolean | null,
-  wildcard?: string | null,
-  regexp?: string | null,
-  range?: Array< string | null > | null,
-};
-
-export type SearchableStringFilterInput = {
-  ne?: string | null,
-  gt?: string | null,
-  lt?: string | null,
-  gte?: string | null,
-  lte?: string | null,
-  eq?: string | null,
-  match?: string | null,
-  matchPhrase?: string | null,
-  matchPhrasePrefix?: string | null,
-  multiMatch?: string | null,
-  exists?: boolean | null,
-  wildcard?: string | null,
-  regexp?: string | null,
-  range?: Array< string | null > | null,
-};
-
-export type SearchableFloatFilterInput = {
-  ne?: number | null,
-  gt?: number | null,
-  lt?: number | null,
-  gte?: number | null,
-  lte?: number | null,
-  eq?: number | null,
-  range?: Array< number | null > | null,
-};
-
-export type SearchableIntFilterInput = {
-  ne?: number | null,
-  gt?: number | null,
-  lt?: number | null,
-  gte?: number | null,
-  lte?: number | null,
-  eq?: number | null,
-  range?: Array< number | null > | null,
-};
-
-export type SearchableRecipeSortInput = {
-  field?: SearchableRecipeSortableFields | null,
-  direction?: SearchableSortDirection | null,
-};
-
-export enum SearchableRecipeSortableFields {
-  id = "id",
-  title = "title",
-  description = "description",
-  image = "image",
-  cookTime = "cookTime",
-  prepTime = "prepTime",
-  recipeCategoryId = "recipeCategoryId",
-  keywords = "keywords",
-  servings = "servings",
-}
-
-
-export enum SearchableSortDirection {
-  asc = "asc",
-  desc = "desc",
-}
-
-
-export type SearchableRecipeConnection = {
-  __typename: "SearchableRecipeConnection",
-  items?:  Array<Recipe | null > | null,
-  nextToken?: string | null,
-  total?: number | null,
-};
-
 export type ModelRecipeFilterInput = {
   id?: ModelIDInput | null,
   title?: ModelStringInput | null,
@@ -373,6 +276,7 @@ export type ModelRecipeFilterInput = {
   recipeCategoryId?: ModelIDInput | null,
   keywords?: ModelStringInput | null,
   servings?: ModelIntInput | null,
+  searchText?: ModelStringInput | null,
   and?: Array< ModelRecipeFilterInput | null > | null,
   or?: Array< ModelRecipeFilterInput | null > | null,
   not?: ModelRecipeFilterInput | null,
@@ -569,39 +473,6 @@ export type DeleteCategoryMutation = {
     name: string,
     createdAt: string,
     updatedAt: string,
-  } | null,
-};
-
-export type SearchRecipesQueryVariables = {
-  filter?: SearchableRecipeFilterInput | null,
-  sort?: SearchableRecipeSortInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-};
-
-export type SearchRecipesQuery = {
-  searchRecipes?:  {
-    __typename: "SearchableRecipeConnection",
-    items?:  Array< {
-      __typename: "Recipe",
-      id: string,
-      title: string,
-      description?: string | null,
-      image?: string | null,
-      cookTime?: number | null,
-      cookTimeUnit?: CookTimeUnit | null,
-      cookMethods?: Array< CookMethod | null > | null,
-      prepTime?: number | null,
-      prepTimeUnit?: CookTimeUnit | null,
-      recipeCategoryId?: string | null,
-      keywords?: Array< string | null > | null,
-      servings?: number | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null > | null,
-    nextToken?: string | null,
-    total?: number | null,
   } | null,
 };
 

@@ -34,7 +34,6 @@ enum CookTimeUnit {
 
 type Recipe
   @model
-  @searchable
   @auth(
     rules: [
       { allow: groups, groups: ["Admin"], queries: [get, list], mutations: [create, update, delete] },
@@ -56,6 +55,8 @@ type Recipe
   steps: [Step]!
   keywords: [String]
   servings: Int
+  # Lowercase title, description and keywords; see api/searchText.ts
+  searchText: String
 }
 
 type Category

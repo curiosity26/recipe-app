@@ -13,6 +13,7 @@ const RecipesPage: VFC = () => {
   const {
     data: { pages } = { pages: [] },
     isLoading,
+    isError,
     fetchNextPage,
     hasNextPage,
   } = useListRecipes()
@@ -52,7 +53,14 @@ const RecipesPage: VFC = () => {
             )}
           </Block>
         )}
-        {!pages[0]?.items?.length && (
+        {isError && (
+          <Block justifyContent="center" display="flex">
+            <Paragraph2>
+              Sorry, recipes could not be loaded. Please try again later.
+            </Paragraph2>
+          </Block>
+        )}
+        {!isLoading && !isError && !pages[0]?.items?.length && (
           <Block justifyContent="center" display="flex">
             <Paragraph2>No recipes found</Paragraph2>
           </Block>
@@ -60,7 +68,7 @@ const RecipesPage: VFC = () => {
         <ScrollPagination
           onPage={fetchNextPage}
           loading={isLoading}
-          complete={!hasNextPage}
+          complete={isError || !hasNextPage}
         />
       </Block>
     </div>

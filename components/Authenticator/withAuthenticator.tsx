@@ -6,7 +6,11 @@ import React, {
 import { Auth, appendToCognitoUserAgent } from '@aws-amplify/auth'
 import { onAuthUIStateChange, AuthState } from '@aws-amplify/ui-components'
 import { Logger } from '@aws-amplify/core'
-import { AmplifyAuthenticator, AmplifyContainer } from '@aws-amplify/ui-react'
+import {
+  AmplifyAuthenticator,
+  AmplifyContainer,
+  AmplifySignIn,
+} from '@aws-amplify/ui-react'
 import { useAuth } from './context'
 
 const logger = new Logger('withAuthenticator')
@@ -51,7 +55,9 @@ export function withAuthenticator<P = {}>(
     if (!signedIn) {
       return (
         <AmplifyContainer>
-          <AmplifyAuthenticator {...authenticatorProps} {...props} />
+          <AmplifyAuthenticator {...authenticatorProps} {...props}>
+            <AmplifySignIn slot="sign-in" hideSignUp />
+          </AmplifyAuthenticator>
         </AmplifyContainer>
       )
     }

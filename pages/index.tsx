@@ -3,10 +3,11 @@ import Amplify from 'aws-amplify'
 import awsExports from '../aws-exports'
 import styles from '../styles/Home.module.css'
 import { useSearchRecipes } from '../api/queries'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Input } from 'baseui/input'
 import { useStyletron } from 'baseui'
 import { Block } from 'baseui/block'
+import { Paragraph2 } from 'baseui/typography'
 import { motion } from 'framer-motion'
 import { SearchCard } from '../components/Recipe/SearchCard'
 import { Search, Spinner } from 'baseui/icon'
@@ -18,13 +19,22 @@ const MotionBlock = motion(Block)
 
 export default function Home() {
   const [, theme] = useStyletron()
-  const [query, setQuery] = useState<string | null>(null)
+  const [input, setInput] = useState('')
+  const [query, setQuery] = useState('')
   const {
     data: { pages } = { pages: [] },
     isLoading,
+    isError,
+    isSuccess,
     fetchNextPage,
     hasNextPage,
   } = useSearchRecipes(query, 24)
+
+  // Each search reads the table, so wait for a pause in typing
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(input), 250)
+    return () => clearTimeout(timer)
+  }, [input])
 
   const variants = {
     top: {
@@ -75,7 +85,8 @@ export default function Home() {
             justifySelf="center"
           >
             <Input
-              onChange={(e) => setQuery((e.target as HTMLInputElement)?.value)}
+              value={input}
+              onChange={(e) => setInput((e.target as HTMLInputElement)?.value)}
               placeholder="Search for Recipes..."
               startEnhancer={
                 isLoading ? (
@@ -86,6 +97,15 @@ export default function Home() {
               }
             />
           </Block>
+          {(isError || (isSuccess && !pages[0]?.items?.length)) && (
+            <Block gridArea="result" display="flex" justifyContent="center">
+              <Paragraph2>
+                {isError
+                  ? 'Sorry, search is not working right now. Please try again later.'
+                  : `No recipes found for "${query.trim()}"`}
+              </Paragraph2>
+            </Block>
+          )}
           {pages[0]?.items?.length > 0 && (
             <>
               <Block

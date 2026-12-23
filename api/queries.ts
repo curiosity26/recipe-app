@@ -7,9 +7,8 @@ import {
   ListCategorysQueryVariables,
   ListRecipesQuery,
   ListRecipesQueryVariables,
+  ModelRecipeFilterInput,
   Recipe,
-  SearchableRecipeFilterInput,
-  SearchRecipesQuery,
   Unit,
 } from './models'
 import { Amplify, API } from 'aws-amplify'
@@ -18,10 +17,10 @@ import {
   getRecipe,
   listCategorys,
   listRecipes,
-  searchRecipes,
 } from '../graphql/queries'
 import { GRAPHQL_AUTH_MODE, GraphQLResult } from '@aws-amplify/api-graphql'
 import awsExports from '../aws-exports'
+import { buildSearchFilter } from './searchText'
 
 Amplify.configure(awsExports)
 
@@ -72,36 +71,46 @@ export const useGetCategory = (id: string) => {
   })
 }
 
-export const useSearchRecipes = (query?: string, limit: number = 100) => {
-  const lcQuery = `${query}`.toLowerCase()
+type RecipePage = ListRecipesQuery['listRecipes']
+
+/**
+ * DynamoDB applies `limit` before `filter`, so a filtered page can be short or
+ * even empty while matches remain. Keep reading until the page is full.
+ */
+const fetchRecipePage = async (
+  filter: ModelRecipeFilterInput | undefined,
+  limit: number,
+  pageParam?: string | null,
+): Promise<RecipePage> => {
+  const items = []
+  let nextToken = pageParam
+
+  do {
+    const {
+      data: { listRecipes: page },
+    } = (await API.graphql({
+      query: listRecipes,
+      variables: { filter, limit: filter ? 100 : limit, nextToken },
+      authMode: GRAPHQL_AUTH_MODE.API_KEY,
+    })) as GraphQLResult<ListRecipesQuery>
+
+    items.push(...(page.items ?? []))
+    nextToken = page.nextToken
+  } while (nextToken && items.length < limit)
+
+  return { __typename: 'ModelRecipeConnection', items, nextToken }
+}
+
+export const useSearchRecipes = (query: string = '', limit: number = 24) => {
+  const search = query.trim().toLowerCase()
+
   return useInfiniteQuery(
-    ['searchRecipes', lcQuery, limit],
-    async (context) => {
-      const filter: SearchableRecipeFilterInput = {
-        or: [
-          { title: { wildcard: `*${lcQuery}*` } },
-          { description: { wildcard: `*${lcQuery}*` } },
-          { keywords: { wildcard: `*${lcQuery}*` } },
-        ],
-      }
-
-      const {
-        data: { searchRecipes: searchRecipesResult },
-      } = (await API.graphql({
-        query: searchRecipes,
-        variables: {
-          filter,
-          limit,
-          nextToken: context.pageParam,
-        },
-        authMode: GRAPHQL_AUTH_MODE.API_KEY,
-      })) as GraphQLResult<SearchRecipesQuery>
-
-      return searchRecipesResult
-    },
+    ['searchRecipes', search, limit],
+    ({ pageParam }) =>
+      fetchRecipePage(buildSearchFilter(search), limit, pageParam),
     {
+      enabled: search.length > 0,
       getNextPageParam: ({ nextToken }) => nextToken,
-      getPreviousPageParam: ({ nextToken }) => nextToken,
     },
   )
 }
@@ -111,24 +120,9 @@ export type UseListRecipes = Pick<ListRecipesQueryVariables, 'filter' | 'limit'>
 export const useListRecipes = ({ filter, limit = 24 }: UseListRecipes = {}) => {
   return useInfiniteQuery(
     ['listRecipes', filter, limit],
-    async (context): Promise<ListRecipesQuery['listRecipes'] | null> => {
-      const {
-        data: { listRecipes: listRecipesResult },
-      } = (await API.graphql({
-        query: listRecipes,
-        variables: {
-          filter,
-          limit,
-          nextToken: context.pageParam,
-        },
-        authMode: GRAPHQL_AUTH_MODE.API_KEY,
-      })) as GraphQLResult<ListRecipesQuery>
-
-      return listRecipesResult
-    },
+    ({ pageParam }) => fetchRecipePage(filter, limit, pageParam),
     {
       getNextPageParam: ({ nextToken }) => nextToken,
-      getPreviousPageParam: ({ nextToken }) => nextToken,
     },
   )
 }

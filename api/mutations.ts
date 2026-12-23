@@ -21,6 +21,7 @@ import {
 } from '../graphql/mutations'
 import { GRAPHQL_AUTH_MODE, GraphQLResult } from '@aws-amplify/api-graphql'
 import awsExports from '../aws-exports'
+import { buildSearchText } from './searchText'
 
 Amplify.configure(awsExports)
 
@@ -115,6 +116,7 @@ export const useCreateRecipe = () => {
           input: {
             ...recipe,
             recipeCategoryId: category?.id,
+            searchText: buildSearchText(recipe),
           },
         },
         authMode: GRAPHQL_AUTH_MODE.AMAZON_COGNITO_USER_POOLS,
@@ -139,7 +141,11 @@ export const useUpdateRecipe = () => {
 
   return useMutation(
     async ({ category, ...recipe }: Omit<Recipe, '__typename'>) => {
-      const input = { ...recipe, recipeCategoryId: category?.id }
+      const input = {
+        ...recipe,
+        recipeCategoryId: category?.id,
+        searchText: buildSearchText(recipe),
+      }
       delete input.createdAt
       delete input.updatedAt
 

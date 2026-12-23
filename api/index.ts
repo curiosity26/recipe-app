@@ -5,13 +5,11 @@ import {
   ListCategorysQuery,
   ListRecipesQuery,
   Recipe,
-  SearchRecipesQuery,
 } from './models'
 import { withSSRContext, Logger } from 'aws-amplify'
 import {
   listCategorys,
   listRecipes as listRecipesQuery,
-  searchRecipes as searchRecipesQuery,
   getRecipe as getRecipeQuery,
 } from '../graphql/queries'
 import {
@@ -135,61 +133,6 @@ export const listRecipes = async (req: NextRequest): Promise<ListRecipes> => {
     return {
       recipes,
       nextToken,
-      errors: null,
-    }
-  } catch (e) {
-    if (SSR.API.isCancel(e)) {
-      logger.info('Request Cancelled')
-      return {
-        recipes: [],
-        nextToken: null,
-        errors: null,
-      }
-    }
-
-    logger.error(e)
-
-    return {
-      recipes: null,
-      nextToken: null,
-      errors: e.errors,
-    }
-  }
-}
-
-export type SearchRecipes = {
-  readonly recipes?: Recipe[] | null
-  readonly nextToken?: string | null
-  readonly total?: number
-  readonly errors?: unknown
-}
-
-export const searchRecipes = async (
-  req: NextRequest,
-  query: string = '',
-): Promise<SearchRecipes> => {
-  const logger = new Logger('searchRecipes')
-  const SSR = withSSRContext({ req })
-
-  try {
-    const {
-      data: {
-        searchRecipes: { items: recipes, nextToken, total },
-      },
-    } = (await SSR.API.graphql({
-      query: searchRecipesQuery,
-      variables: {
-        title: { match: query },
-        description: { match: query },
-        keywords: { match: query },
-      },
-      authMode: GRAPHQL_AUTH_MODE.API_KEY,
-    })) as GraphQLResult<SearchRecipesQuery>
-
-    return {
-      recipes,
-      nextToken,
-      total,
       errors: null,
     }
   } catch (e) {
