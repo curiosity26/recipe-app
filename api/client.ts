@@ -1,23 +1,25 @@
 import { Amplify } from 'aws-amplify'
 import { generateClient, GraphQLResult } from 'aws-amplify/api'
-import awsExports from '../aws-exports'
+import { fetchAuthSession } from 'aws-amplify/auth'
+import outputs from '../amplify_outputs.json'
 
-Amplify.configure(awsExports)
+Amplify.configure(outputs)
 
 const client = generateClient()
 
-type AuthMode = 'apiKey' | 'userPool'
-
-/** Rejects when the API returns errors, so callers only ever see data. */
+/**
+ * Visitors use the identity pool's guest access; signed-in users use their
+ * login. Rejects when the API returns errors, so callers only ever see data.
+ */
 export const request = async <T>(
   query: string,
   variables: Record<string, unknown>,
-  authMode: AuthMode = 'apiKey',
 ): Promise<T> => {
+  const { tokens } = await fetchAuthSession()
   const { data } = (await client.graphql({
     query,
     variables: variables as never,
-    authMode,
+    authMode: tokens ? 'userPool' : 'identityPool',
   })) as GraphQLResult<T>
 
   return data

@@ -74,13 +74,13 @@ export const getCategory = /* GraphQL */ `
     }
   }
 `;
-export const listCategorys = /* GraphQL */ `
-  query ListCategorys(
+export const listCategories = /* GraphQL */ `
+  query ListCategories(
     $filter: ModelCategoryFilterInput
     $limit: Int
     $nextToken: String
   ) {
-    listCategorys(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    listCategories(filter: $filter, limit: $limit, nextToken: $nextToken) {
       items {
         id
         name

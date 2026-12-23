@@ -27,13 +27,9 @@ export const useCreateCategory = () => {
   return useMutation({
     mutationFn: async (category: Omit<Category, '__typename'>) => {
       const { createCategory: createCategoryResult } =
-        await request<CreateCategoryMutation>(
-          createCategory,
-          {
-            input: category,
-          },
-          'userPool',
-        )
+        await request<CreateCategoryMutation>(createCategory, {
+          input: category,
+        })
 
       return createCategoryResult
     },
@@ -50,13 +46,9 @@ export const useUpdateCategory = () => {
   return useMutation({
     mutationFn: async ({ id, name }: Pick<Category, 'id' | 'name'>) => {
       const { updateCategory: updateCategoryResult } =
-        await request<UpdateCategoryMutation>(
-          updateCategory,
-          {
-            input: { id, name },
-          },
-          'userPool',
-        )
+        await request<UpdateCategoryMutation>(updateCategory, {
+          input: { id, name },
+        })
 
       return updateCategoryResult
     },
@@ -73,13 +65,9 @@ export const useDeleteCategory = () => {
   return useMutation({
     mutationFn: async ({ id }: Pick<Category, 'id'>) => {
       const { deleteCategory: deleteCategoryResult } =
-        await request<DeleteCategoryMutation>(
-          deleteCategory,
-          {
-            input: { id },
-          },
-          'userPool',
-        )
+        await request<DeleteCategoryMutation>(deleteCategory, {
+          input: { id },
+        })
 
       return deleteCategoryResult
     },
@@ -97,17 +85,13 @@ export const useCreateRecipe = () => {
       ...recipe
     }: Omit<Recipe, '__typename' | 'id' | 'createdAt' | 'updatedAt'>) => {
       const { createRecipe: createRecipeResult } =
-        await request<CreateRecipeMutation>(
-          createRecipe,
-          {
-            input: {
-              ...recipe,
-              recipeCategoryId: category?.id,
-              searchText: buildSearchText(recipe),
-            },
+        await request<CreateRecipeMutation>(createRecipe, {
+          input: {
+            ...recipe,
+            recipeCategoryId: category?.id,
+            searchText: buildSearchText(recipe),
           },
-          'userPool',
-        )
+        })
 
       return createRecipeResult
     },
@@ -135,13 +119,9 @@ export const useUpdateRecipe = () => {
       delete input.updatedAt
 
       const { updateRecipe: updateRecipeResult } =
-        await request<UpdateRecipeMutation>(
-          updateRecipe,
-          {
-            input,
-          },
-          'userPool',
-        )
+        await request<UpdateRecipeMutation>(updateRecipe, {
+          input,
+        })
 
       return updateRecipeResult
     },
@@ -165,13 +145,9 @@ export const useDeleteRecipe = () => {
       }
 
       const { deleteRecipe: deleteRecipeResult } =
-        await request<DeleteRecipeMutation>(
-          deleteRecipe,
-          {
-            input,
-          },
-          'userPool',
-        )
+        await request<DeleteRecipeMutation>(deleteRecipe, {
+          input,
+        })
 
       return deleteRecipeResult
     },

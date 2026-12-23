@@ -2,8 +2,8 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
   GetCategoryQuery,
   GetRecipeQuery,
-  ListCategorysQuery,
-  ListCategorysQueryVariables,
+  ListCategoriesQuery,
+  ListCategoriesQueryVariables,
   ListRecipesQuery,
   ListRecipesQueryVariables,
   ModelRecipeFilterInput,
@@ -12,7 +12,7 @@ import {
 import {
   getCategory,
   getRecipe,
-  listCategorys,
+  listCategories,
   listRecipes,
 } from '../graphql/queries'
 import { request } from './client'
@@ -21,7 +21,7 @@ import { buildSearchFilter } from './searchText'
 const firstPage = null as string | null
 
 export type UseListCategoriesOptions = Pick<
-  ListCategorysQueryVariables,
+  ListCategoriesQueryVariables,
   'filter' | 'limit'
 >
 
@@ -32,13 +32,13 @@ export const useListCategories = ({
   useInfiniteQuery({
     queryKey: ['listCategories', filter, limit],
     queryFn: async ({ pageParam }) => {
-      const data = await request<ListCategorysQuery>(listCategorys, {
+      const data = await request<ListCategoriesQuery>(listCategories, {
         filter,
         limit,
         nextToken: pageParam,
       })
 
-      return data.listCategorys
+      return data.listCategories
     },
     initialPageParam: firstPage,
     getNextPageParam: ({ nextToken }) => nextToken,

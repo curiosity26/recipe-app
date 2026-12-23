@@ -562,14 +562,14 @@ export type GetCategoryQuery = {
   } | null,
 };
 
-export type ListCategorysQueryVariables = {
+export type ListCategoriesQueryVariables = {
   filter?: ModelCategoryFilterInput | null,
   limit?: number | null,
   nextToken?: string | null,
 };
 
-export type ListCategorysQuery = {
-  listCategorys?:  {
+export type ListCategoriesQuery = {
+  listCategories?:  {
     __typename: "ModelCategoryConnection",
     items?:  Array< {
       __typename: "Category",
