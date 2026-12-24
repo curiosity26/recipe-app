@@ -6,6 +6,19 @@ const text = (message: string) => Yup.string().trim().required(message)
 const positive = () =>
   Yup.number().typeError('Enter a number').positive('Must be more than 0')
 
+/** Hours can be fractional (1.25 hours); minutes can't. */
+const time = (unit: 'prepTimeUnit' | 'cookTimeUnit') =>
+  positive()
+    .nullable()
+    .test(
+      'whole-minutes',
+      'Minutes must be a whole number',
+      (value, { parent }) =>
+        value == null ||
+        parent[unit] === CookTimeUnit.HOURS ||
+        Number.isInteger(value),
+    )
+
 const timeUnit = (time: 'prepTime' | 'cookTime') =>
   Yup.string()
     .nullable()
@@ -17,9 +30,9 @@ const timeUnit = (time: 'prepTime' | 'cookTime') =>
 
 export const recipeSchema = Yup.object({
   title: text('Recipe title is required'),
-  prepTime: positive().nullable(),
+  prepTime: time('prepTimeUnit'),
   prepTimeUnit: timeUnit('prepTime'),
-  cookTime: positive().nullable(),
+  cookTime: time('cookTimeUnit'),
   cookTimeUnit: timeUnit('cookTime'),
   servings: positive().integer('Must be a whole number').nullable(),
   cookMethods: Yup.array()
