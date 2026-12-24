@@ -5,23 +5,19 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "typecheck": "tsc --noEmit",
-    "postinstall": "patch-package"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aws-amplify/ui-react": "^6.15.8",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-query-devtools": "^5.108.9",
     "aws-amplify": "^6.22.3",
-    "baseui": "18.2.0",
     "formik": "^2.4.9",
-    "framer-motion": "^15.0.3",
     "next": "^16.5.3",
     "plur": "^7.0.0",
     "react": "^19.3.1",
+    "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
-    "styletron-engine-atomic": "^1.6.2",
-    "styletron-react": "^6.1.1",
     "yup": "^1.7.1"
   },
   "devDependencies": {
@@ -30,12 +26,8 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/styletron-engine-atomic": "^1.1.1",
-    "@types/styletron-react": "^5.0.3",
-    "@types/styletron-standard": "^2.0.2",
     "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.8.1",
-    "patch-package": "^8.0.1",
     "prettier": "^2.2.1",
     "typescript": "~5.9.0"
   },

@@ -1,30 +1,17 @@
-import Head from 'next/head'
-import styles from '../styles/Home.module.css'
-import { useSearchRecipes } from '../api/queries'
 import { useEffect, useState } from 'react'
-import { Input } from 'baseui/input'
-import { useStyletron } from 'baseui'
-import { Block } from 'baseui/block'
-import { ParagraphMedium } from 'baseui/typography'
-import { motion } from 'framer-motion'
-import { SearchCard } from '../components/Recipe/SearchCard'
-import { Search, Spinner } from 'baseui/icon'
-import { ScrollPagination } from '../components/ScrollPagination'
-
-const MotionBlock = motion(Block)
+import Head from 'next/head'
+import { useSearchRecipes } from '../api/queries'
+import { RecipeGrid } from '../components/Recipe/RecipeGrid'
+import { cx } from '../components/ui/cx'
+import { Search } from '../components/ui/icons'
+import { inputClass } from '../components/ui/Field'
+import { Spinner } from '../components/ui/Spinner'
+import styles from '../styles/Home.module.css'
 
 export default function Home() {
-  const [, theme] = useStyletron()
   const [input, setInput] = useState('')
   const [query, setQuery] = useState('')
-  const {
-    data: { pages } = { pages: [] },
-    isLoading,
-    isError,
-    isSuccess,
-    fetchNextPage,
-    hasNextPage,
-  } = useSearchRecipes(query, 24)
+  const search = useSearchRecipes(query, 24)
 
   // Each search reads the table, so wait for a pause in typing
   useEffect(() => {
@@ -32,106 +19,42 @@ export default function Home() {
     return () => clearTimeout(timer)
   }, [input])
 
-  const variants = {
-    top: {
-      translateY: '0%',
-      transition: {
-        duration: 1,
-        ease: 'easeOut',
-      },
-    },
-    centered: {
-      translateY: '50%',
-      transition: {
-        duration: 1,
-        ease: 'easeOut',
-      },
-    },
-  }
-
-  const rowMobile = `"search"
-  "result"`
-  const rowTablet = `". search ."
-  "result result result"`
-  const rowDesktop = `". . search . ."
-  ". result result result ."`
-
   return (
-    <div className={styles.container}>
+    <>
       <Head>
-        <title>Gram's Recipes</title>
+        <title>Gram&apos;s Recipes</title>
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
       <main className={styles.main}>
-        <MotionBlock
-          initial="centered"
-          variants={variants}
-          animate={pages[0]?.items?.length > 0 || query ? 'top' : 'centered'}
-          display="grid"
-          gridGap={theme.sizing.scale600}
-          gridTemplateAreas={[rowMobile, rowMobile, rowTablet, rowDesktop]}
-          gridTemplateRows="min-content max-content"
-          width="100%"
-        >
-          <Block
-            maxWidth="800px"
-            gridArea="search"
-            width={['90vw', '80vw']}
-            justifySelf="center"
-          >
-            <Input
+        <div className={cx(styles.home, input && styles.searching)}>
+          <div className={styles.search}>
+            <span className={styles.searchIcon}>
+              {search.isLoading ? (
+                <Spinner />
+              ) : (
+                <Search width={24} height={24} />
+              )}
+            </span>
+            <input
+              className={inputClass()}
               value={input}
-              onChange={(e) => setInput((e.target as HTMLInputElement)?.value)}
+              onChange={(e) => setInput(e.target.value)}
               placeholder="Search for Recipes..."
-              startEnhancer={
-                isLoading ? (
-                  <Spinner size={theme.sizing.scale800} />
-                ) : (
-                  <Search size={theme.sizing.scale800} />
-                )
-              }
+              aria-label="Search for recipes"
             />
-          </Block>
-          {(isError || (isSuccess && !pages[0]?.items?.length)) && (
-            <Block gridArea="result" display="flex" justifyContent="center">
-              <ParagraphMedium>
-                {isError
-                  ? 'Sorry, search is not working right now. Please try again later.'
-                  : `No recipes found for "${query.trim()}"`}
-              </ParagraphMedium>
-            </Block>
-          )}
-          {pages[0]?.items?.length > 0 && (
-            <>
-              <Block
-                display="grid"
-                gridTemplateColumns={[
-                  '1fr',
-                  '1fr',
-                  '1fr 1fr 1fr',
-                  '1fr 1fr 1fr 1fr',
-                ]}
-                gridArea="result"
-                gridGap={theme.sizing.scale600}
-                paddingLeft={theme.sizing.scale600}
-                paddingRight={theme.sizing.scale600}
-              >
-                {pages.flatMap(({ items = [] }) =>
-                  items.map((recipe) => (
-                    <SearchCard key={recipe.id} recipe={recipe} />
-                  )),
-                )}
-              </Block>
-              <ScrollPagination
-                onPage={fetchNextPage}
-                loading={isLoading}
-                complete={!hasNextPage}
+          </div>
+          {query.trim() && (
+            <div className={styles.results}>
+              <RecipeGrid
+                query={search}
+                emptyMessage={`No recipes found for "${query.trim()}"`}
+                errorMessage="Sorry, search is not working right now. Please try again later."
               />
-            </>
+            </div>
           )}
-        </MotionBlock>
+        </div>
       </main>
-    </div>
+    </>
   )
 }

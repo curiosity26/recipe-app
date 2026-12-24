@@ -1,142 +1,147 @@
-import { useEffect, useMemo, useState, FC } from 'react'
+import { FC, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useAuth } from '../Authenticator'
-import { AppNavBar, NavItemT, setItemActive } from 'baseui/app-nav-bar'
+import {
+  Button,
+  Dialog,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Modal,
+  ModalOverlay,
+  Popover,
+} from 'react-aria-components'
 import { useListCategories } from '../../api/queries'
-import { ChevronDown, Delete } from 'baseui/icon'
+import { useAuth } from '../Authenticator'
+import { cx } from '../ui/cx'
+import { ChevronDown, Close, Menu as MenuIcon } from '../ui/icons'
+import styles from './Nav.module.css'
 
 export const Nav: FC = () => {
   const router = useRouter()
-  const auth = useAuth()
-  const username = useMemo(() => auth.user?.username ?? 'Anonymous', [
-    auth.user?.username,
-  ])
-  const [userItems, setUserItems] = useState<NavItemT[]>(() => {
-    return !!auth.user?.username ? [{ label: 'Login' }] : [{ label: 'Logout' }]
-  })
+  const { user } = useAuth()
+  const { data } = useListCategories({ limit: 100 })
+  const [showCategories, setShowCategories] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
-  const { data: { pages } = { pages: [] } } = useListCategories({ limit: 100 })
+  // Close the menus after navigating
+  useEffect(() => {
+    setShowCategories(false)
+    setMenuOpen(false)
+  }, [router.asPath])
 
-  const [mainItems, setMainItems] = useState<NavItemT[]>(
-    [
-      {
-        label: 'Home',
-      },
-      {
-        label: 'Recipes',
-        active: router.asPath === '/recipes',
-      },
-      {
-        label: 'Categories',
-        icon: ChevronDown,
-        navExitIcon: Delete,
-        children: [],
-      },
-      !!auth.user?.username && {
-        label: 'Administer',
-        active: router.asPath === '/admin',
-      },
-    ].filter(Boolean),
+  const username =
+    user?.signInDetails?.loginId ?? (user ? 'Admin' : 'Anonymous')
+  const account = user
+    ? { label: 'Logout', href: '/logout' }
+    : { label: 'Login', href: '/admin' }
+  const links = [
+    { label: 'Home', href: '/' },
+    { label: 'Recipes', href: '/recipes' },
+  ]
+  const categories = (data?.pages ?? []).flatMap((page) =>
+    (page?.items ?? []).map(({ id, name }) => ({
+      label: name,
+      href: `/categories/${id}`,
+    })),
   )
 
-  useEffect(() => {
-    if (auth.user?.username) {
-      setUserItems([{ label: 'Logout' }])
-      setMainItems((prev) => {
-        if (prev[prev.length - 1].label !== 'Administer') {
-          return [...prev, { label: 'Administer' }]
-        }
-
-        return prev
-      })
-      return
-    }
-
-    setUserItems([{ label: 'Login' }])
-    setMainItems((prev) => {
-      if (prev[prev.length - 1].label !== 'Administer') {
-        return prev
-      }
-
-      return prev.filter(({ label }) => label !== 'Administer')
-    })
-  }, [auth.user?.username])
-
-  const categoryItems = useMemo(
-    () =>
-      pages.flatMap<NavItemT>(({ items = [] }) =>
-        items.map<NavItemT>(({ id, name }) => ({
-          label: name,
-          info: { id },
-        })),
-      ),
-    [pages],
+  const barLink = ({ label, href }: { label: string; href: string }) => (
+    <Link key={href} href={href} className={styles.link}>
+      {label}
+    </Link>
   )
-
-  useEffect(() => {
-    setMainItems((prev) =>
-      prev.map((item) => {
-        if (item.label !== 'Categories') {
-          return item
-        }
-
-        return { ...item, children: categoryItems }
-      }),
-    )
-  }, [categoryItems])
+  const panelLink = (
+    { label, href }: { label: string; href: string },
+    child = false,
+  ) => (
+    <Link
+      key={href}
+      href={href}
+      onClick={() => setMenuOpen(false)}
+      className={cx(styles.panelItem, child && styles.panelChild)}
+    >
+      {label}
+    </Link>
+  )
+  const admin = { label: 'Administer', href: '/admin' }
+  const CategoriesIcon = showCategories ? Close : ChevronDown
 
   return (
-    <AppNavBar
-      title="Gram's Recipes"
-      mainItems={mainItems}
-      username={username}
-      userImgUrl=""
-      userItems={userItems}
-      onMainItemSelect={(item) => {
-        const { label, info = {} } = item
+    <header className={styles.header}>
+      <div className={styles.bar}>
+        <Button
+          className={styles.menuButton}
+          aria-label="Open menu"
+          onPress={() => setMenuOpen(true)}
+        >
+          <MenuIcon width={24} height={24} strokeWidth={2} />
+        </Button>
+        <Link href="/" className={styles.brand}>
+          Gram&apos;s Recipes
+        </Link>
+        <nav className={styles.links}>
+          {links.map(barLink)}
+          <button
+            type="button"
+            aria-expanded={showCategories}
+            onClick={() => setShowCategories((shown) => !shown)}
+            className={cx(styles.link, showCategories && styles.active)}
+          >
+            Categories
+          </button>
+          {user && barLink(admin)}
+        </nav>
+        <MenuTrigger>
+          <Button className={styles.userButton} aria-label="Account">
+            <span className={styles.avatar}>{username[0]}</span>
+            <ChevronDown />
+          </Button>
+          <Popover placement="bottom end">
+            <Menu
+              className={styles.userMenu}
+              onAction={() => router.push(account.href)}
+            >
+              <MenuItem className={styles.userItem}>{account.label}</MenuItem>
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      </div>
 
-        switch (label) {
-          case 'Home':
-            setMainItems((prev) => setItemActive(prev, item))
-            router.push('/')
-            break
-          case 'Administer':
-            setMainItems((prev) => setItemActive(prev, item))
-            router.push('/admin')
-            break
-          case 'Recipes':
-            setMainItems((prev) => setItemActive(prev, item))
-            router.push('/recipes')
-            break
-          case 'Categories':
-            setMainItems((prev) => {
-              // State race may yield this item with 0 children.
-              // Prop spreading causes rerender to close the menu.
-              // Modify the children array without creating a new item object.
-              if (item.children.length === 0) {
-                item.children.push(...categoryItems)
-              }
-              return setItemActive(prev, item)
-            })
-            break
-          default:
-            if ('id' in info) {
-              router.push(`/categories/${info.id}`)
-            }
+      {showCategories && (
+        <nav className={styles.subnav} aria-label="Categories">
+          {categories.map(barLink)}
+        </nav>
+      )}
 
-            setMainItems((prev) => setItemActive(prev, item))
-            break
-        }
-      }}
-      onUserItemSelect={({ label }) => {
-        if (label === 'Logout') {
-          router.push('/logout')
-        }
-
-        if (label === 'Login') {
-          router.push('/admin')
-        }
-      }}
-    />
+      <ModalOverlay
+        className={styles.overlay}
+        isOpen={menuOpen}
+        onOpenChange={setMenuOpen}
+        isDismissable
+      >
+        <Modal className={styles.panel}>
+          <Dialog className={styles.dialog} aria-label="Menu">
+            <div className={styles.panelUser}>
+              <span className={styles.avatar}>{username[0]}</span>
+              {username}
+            </div>
+            {links.map((link) => panelLink(link))}
+            <button
+              type="button"
+              className={styles.panelItem}
+              aria-expanded={showCategories}
+              onClick={() => setShowCategories((shown) => !shown)}
+            >
+              <CategoriesIcon width={24} height={24} />
+              Categories
+            </button>
+            {showCategories && categories.map((link) => panelLink(link, true))}
+            {user && panelLink(admin)}
+            {panelLink(account)}
+          </Dialog>
+        </Modal>
+      </ModalOverlay>
+    </header>
   )
 }

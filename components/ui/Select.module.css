@@ -1,0 +1,86 @@
+.wrap {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value[data-placeholder] {
+  color: var(--text-muted);
+}
+
+.clearable .trigger {
+  padding-right: 48px;
+}
+
+.clearable .trigger > svg {
+  position: absolute;
+  right: 16px;
+}
+
+.clear {
+  position: absolute;
+  top: 0;
+  right: 32px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.popover {
+  overflow: auto;
+  width: var(--trigger-width);
+  min-width: 120px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.list {
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px 0;
+  outline: none;
+}
+
+.option {
+  padding: 8px 16px;
+  outline: none;
+  cursor: pointer;
+}
+
+.option[data-focused],
+.option[data-hovered] {
+  background: var(--fill);
+}
+
+.option[data-selected] {
+  font-weight: 500;
+}
+
+.chip {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #5e5e5e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+}

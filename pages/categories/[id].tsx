@@ -1,97 +1,40 @@
 import { FC } from 'react'
-import { useRouter } from 'next/router'
-import Error from 'next/error'
-import { useGetCategory, useListRecipes } from '../../api/queries'
-import styles from '../../styles/Home.module.css'
 import Head from 'next/head'
-import { Block } from 'baseui/block'
-import { SearchCard } from '../../components/Recipe/SearchCard'
-import { ScrollPagination } from '../../components/ScrollPagination'
-import { useStyletron } from 'baseui'
-import { HeadingMedium, ParagraphMedium } from 'baseui/typography'
+import Error from 'next/error'
+import { useRouter } from 'next/router'
+import { useGetCategory, useListRecipes } from '../../api/queries'
+import { RecipeGrid } from '../../components/Recipe/RecipeGrid'
+import styles from '../../styles/Home.module.css'
 
 const CategoryPage: FC = () => {
-  const [, theme] = useStyletron()
   const router = useRouter()
-  const { id } = router.query
-  const { data: category, isLoading: categoryIsLoading } = useGetCategory(
-    id as string,
-  )
-  const {
-    data: { pages } = { pages: [] },
-    isLoading,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-  } = useListRecipes({
+  const id = router.query.id as string
+  const { data: category } = useGetCategory(id)
+  const recipes = useListRecipes({
     enabled: router.isReady,
-    filter: {
-      recipeCategoryId: {
-        eq: id as string,
-      },
-    },
+    filter: { recipeCategoryId: { eq: id } },
   })
 
-  if (router.isReady && category === null && !categoryIsLoading) {
+  // Undefined while loading; null once we know it doesn't exist
+  if (category === null) {
     return <Error statusCode={404} />
   }
 
   return (
-    <div className={styles.container}>
+    <>
       <Head>
-        <title>Gram's Recipes | {category?.name} Recipes</title>
+        <title>{`Gram's Recipes | ${category?.name ?? ''} Recipes`}</title>
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <Block as="main" flex="1 1">
-        <Block
-          paddingLeft={theme.sizing.scale600}
-          paddingRight={theme.sizing.scale600}
-        >
-          <HeadingMedium>{category?.name} Recipes</HeadingMedium>
-        </Block>
-        {pages[0]?.items?.length > 0 && (
-          <Block
-            display="grid"
-            gridTemplateColumns={[
-              '1fr',
-              '1fr',
-              '1fr 1fr 1fr',
-              '1fr 1fr 1fr 1fr',
-            ]}
-            gridArea="result"
-            gridGap={theme.sizing.scale600}
-            paddingLeft={theme.sizing.scale600}
-            paddingRight={theme.sizing.scale600}
-          >
-            {pages.flatMap(({ items = [] }) =>
-              items.map((recipe) => (
-                <SearchCard key={recipe.id} recipe={recipe} />
-              )),
-            )}
-          </Block>
-        )}
-        {isError && (
-          <Block justifyContent="center" display="flex">
-            <ParagraphMedium>
-              Sorry, recipes could not be loaded. Please try again later.
-            </ParagraphMedium>
-          </Block>
-        )}
-        {!isLoading && !isError && !pages[0]?.items?.length && (
-          <Block justifyContent="center" display="flex">
-            <ParagraphMedium>
-              No recipes found in "{category?.name}"
-            </ParagraphMedium>
-          </Block>
-        )}
-        <ScrollPagination
-          onPage={fetchNextPage}
-          loading={isLoading}
-          complete={isError || !hasNextPage}
+      <main className={styles.main}>
+        <h1 className={styles.heading}>{category?.name} Recipes</h1>
+        <RecipeGrid
+          query={recipes}
+          emptyMessage={`No recipes found in "${category?.name ?? ''}"`}
         />
-      </Block>
-    </div>
+      </main>
+    </>
   )
 }
 

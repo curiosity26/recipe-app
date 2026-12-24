@@ -1,0 +1,65 @@
+.field {
+  margin-bottom: 16px;
+}
+
+.label {
+  display: block;
+  margin: 8px 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--error);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--fill);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--fill);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 200ms;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.input:focus,
+.input:focus-within,
+.input[data-focus-visible],
+.input[aria-expanded='true'] {
+  border-color: #000;
+  background: var(--surface);
+}
+
+.invalid {
+  border-color: var(--error);
+}
+
+.compact {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+textarea.input {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.formError {
+  margin: 0 0 16px;
+  font-size: 14px;
+}

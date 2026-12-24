@@ -1,30 +1,25 @@
-import { LightTheme, BaseProvider } from 'baseui'
-import { Provider as StyletronProvider } from 'styletron-react'
+import type { AppProps } from 'next/app'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { styletron } from '../styletron'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import '@aws-amplify/ui-react/styles.css'
 import '../styles/globals.css'
 import '../api/client'
 import { AuthContextProvider } from '../components/Authenticator'
 import { Nav } from '../components/Nav'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import styles from '../styles/App.module.css'
 
 const client = new QueryClient()
 
-function RecipeApp({ Component, pageProps }) {
-  return (
-    <StyletronProvider value={styletron}>
-      <BaseProvider theme={LightTheme}>
-        <QueryClientProvider client={client}>
-          <AuthContextProvider>
-            <Nav />
-            <Component {...pageProps} />
-          </AuthContextProvider>
-          <ReactQueryDevtools />
-        </QueryClientProvider>
-      </BaseProvider>
-    </StyletronProvider>
-  )
-}
+const RecipeApp = ({ Component, pageProps }: AppProps) => (
+  <QueryClientProvider client={client}>
+    <AuthContextProvider>
+      <div className={styles.app}>
+        <Nav />
+        <Component {...pageProps} />
+      </div>
+    </AuthContextProvider>
+    <ReactQueryDevtools />
+  </QueryClientProvider>
+)
 
 export default RecipeApp

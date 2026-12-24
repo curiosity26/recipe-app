@@ -1,0 +1,54 @@
+.box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  cursor: text;
+}
+
+.tags,
+.list {
+  display: contents;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  outline: none;
+  background: #5e5e5e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  cursor: default;
+}
+
+.tag[data-focus-visible] {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.remove {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.remove svg {
+  width: 12px;
+  height: 12px;
+}
+
+.text {
+  flex: 1;
+  min-width: 80px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+}

@@ -1,0 +1,13 @@
+.spinner {
+  display: inline-block;
+  border: 3px solid #e8e8e8;
+  border-top-color: var(--focus);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

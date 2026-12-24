@@ -1,11 +1,61 @@
-.container {
-  display: flex;
-  align-items: stretch;
-  justify-content: stretch;
+.main {
+  min-width: 0;
 }
 
-.main {
+.heading {
+  margin: 37px 16px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+}
+
+.home {
+  display: grid;
+  grid-template-rows: min-content max-content;
+  gap: 16px;
+  transform: translateY(calc(50vh - 34px));
+  transition: transform 1s ease-out;
+}
+
+.searching {
+  transform: none;
+}
+
+.search {
+  position: relative;
+  justify-self: center;
+  width: 80vw;
+  max-width: 800px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 12px;
+  left: 24px;
   display: flex;
-  flex: 1;
+  width: 24px;
+  height: 24px;
+  align-items: center;
   justify-content: center;
+  pointer-events: none;
+}
+
+.search input {
+  padding-left: 68px;
+}
+
+.results {
+  max-width: 100%;
+}
+
+@media (min-width: 1136px) {
+  .results {
+    padding: 0 5.5%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home {
+    transition: none;
+  }
 }

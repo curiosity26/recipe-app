@@ -1,130 +1,58 @@
-import { useState, FC } from 'react'
+import { FC, useState } from 'react'
+import Link from 'next/link'
 import { Recipe } from '../../api'
-import { useListCategories, useListRecipes } from '../../api/queries'
-import { Block } from 'baseui/block'
-import { HeadingMedium } from 'baseui/typography'
-import { Button, KIND, SIZE } from 'baseui/button'
-import { Delete, Plus } from 'baseui/icon'
-import { Table } from 'baseui/table'
 import { useDeleteRecipe } from '../../api/mutations'
+import { useListRecipes } from '../../api/queries'
+import { AdminList } from '../Admin/AdminList'
+import { buttonClass } from '../ui/Button'
+import { ConfirmDelete } from '../ui/Dialog'
 import { DrawerForm } from './DrawerForm'
-import {
-  Modal,
-  ModalBody,
-  ModalButton,
-  ModalFooter,
-  ModalHeader,
-} from 'baseui/modal'
-import { useRouter } from 'next/router'
-import { ScrollPagination } from '../ScrollPagination'
 
 export const RecipeTab: FC = () => {
-  const router = useRouter()
-  const {
-    data: { pages } = { pages: [] },
-    isSuccess,
-    fetchNextPage,
-  } = useListRecipes()
-  const categories = useListCategories()
+  const recipes = useListRecipes()
   const deleteRecipe = useDeleteRecipe()
 
-  const [activeRecipe, setActiveRecipe] = useState<Omit<
-    Recipe,
-    '__typename' | 'createdAt' | 'updatedAt'
-  > | null>(null)
-  const [confirmDeleteRecipe, setConfirmDeleteRecipe] = useState<Recipe | null>(
-    null,
-  )
+  const [active, setActive] = useState<Partial<Recipe> | null>(null)
+  const [deleting, setDeleting] = useState<Recipe | null>(null)
 
   return (
     <>
-      <Block display="grid" gridTemplateColumns={'1fr auto'}>
-        <Block>
-          <HeadingMedium>Recipes</HeadingMedium>
-        </Block>
-        <Block alignSelf="center">
-          <Button size={SIZE.compact} onClick={() => setActiveRecipe({})}>
-            <Plus />
-            Add Recipe
-          </Button>
-        </Block>
-      </Block>
-
-      <DrawerForm
-        id={activeRecipe?.id}
-        isOpen={activeRecipe !== null}
-        onClose={() => setActiveRecipe(null)}
-        size="full"
+      <AdminList<Recipe>
+        title="Recipes"
+        singular="Recipe"
+        query={recipes as never}
+        getName={({ title }) => title ?? ''}
+        onAdd={() => setActive({})}
+        onEdit={setActive}
+        onDelete={(recipe) => {
+          deleteRecipe.reset()
+          setDeleting(recipe)
+        }}
+        renderActions={({ id }) => (
+          <Link
+            href={`/recipe/${id}`}
+            className={buttonClass({ kind: 'tertiary', size: 'compact' })}
+          >
+            View
+          </Link>
+        )}
       />
 
-      <Modal
-        isOpen={confirmDeleteRecipe !== null}
-        onClose={() => setConfirmDeleteRecipe(null)}
-      >
-        <ModalHeader>Confirm Delete</ModalHeader>
-        <ModalBody>
-          Are you sure you want to delete "{confirmDeleteRecipe?.title}"?
-        </ModalBody>
-        <ModalFooter>
-          <ModalButton
-            kind={KIND.tertiary}
-            onClick={() => setConfirmDeleteRecipe(null)}
-          >
-            Cancel
-          </ModalButton>
-          <ModalButton
-            autoFocus
-            isLoading={deleteRecipe.isPending}
-            onClick={() => {
-              deleteRecipe
-                .mutateAsync(confirmDeleteRecipe)
-                .then(() => setConfirmDeleteRecipe(null))
-            }}
-          >
-            Delete
-          </ModalButton>
-        </ModalFooter>
-      </Modal>
+      <DrawerForm
+        id={active?.id}
+        isOpen={active !== null}
+        onClose={() => setActive(null)}
+      />
 
-      {isSuccess && (
-        <Block>
-          {!!pages.length && (
-            <Table
-              columns={['Recipe', '']}
-              data={pages.flatMap(({ items = [] }) =>
-                items.map((recipe) => [
-                  recipe.title,
-                  <Block display="flex" justifyContent="flex-end" width="100%">
-                    <Button
-                      kind={KIND.tertiary}
-                      size={SIZE.compact}
-                      onClick={() => router.push(`/recipe/${recipe.id}`)}
-                    >
-                      View
-                    </Button>
-                    <Button
-                      kind={KIND.tertiary}
-                      size={SIZE.compact}
-                      onClick={() => setActiveRecipe(recipe)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      kind={KIND.tertiary}
-                      size={SIZE.compact}
-                      onClick={() => setConfirmDeleteRecipe(recipe)}
-                    >
-                      <Delete />
-                    </Button>
-                  </Block>,
-                ]),
-              )}
-            />
-          )}
-          {!pages.length && 'No recipes have been added yet'}
-          <ScrollPagination onPage={fetchNextPage} />
-        </Block>
-      )}
+      <ConfirmDelete
+        name={deleting?.title}
+        isPending={deleteRecipe.isPending}
+        isError={deleteRecipe.isError}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() =>
+          deleteRecipe.mutate(deleting, { onSuccess: () => setDeleting(null) })
+        }
+      />
     </>
   )
 }

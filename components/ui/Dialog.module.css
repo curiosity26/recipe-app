@@ -1,0 +1,96 @@
+.overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: rgb(0 0 0 / 50%);
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 500px;
+  max-width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: var(--surface);
+  animation: slide 300ms ease-out;
+}
+
+.full {
+  width: 100%;
+}
+
+.drawerBody {
+  position: relative;
+  padding: 32px;
+  outline: none;
+}
+
+.modal {
+  width: 500px;
+  max-width: calc(100% - 32px);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.modalBody {
+  position: relative;
+  padding: 24px;
+  outline: none;
+}
+
+.title {
+  margin: 0 32px 16px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.text {
+  margin: 0 0 32px;
+  color: #4b4b4b;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}

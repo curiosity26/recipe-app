@@ -1,7 +1,6 @@
-import { useEffect, useRef, FC } from 'react'
-import { Block } from 'baseui/block'
-import { Spinner } from 'baseui/spinner'
-import { useStyletron } from 'baseui'
+import { FC, useEffect, useRef } from 'react'
+import { Spinner } from '../ui/Spinner'
+import styles from './ScrollPagination.module.css'
 
 export type ScrollPaginationProps = {
   readonly onPage: () => void
@@ -9,50 +8,28 @@ export type ScrollPaginationProps = {
   readonly complete?: boolean
 }
 
+/** Loads the next page whenever the end of the list scrolls into view. */
 export const ScrollPagination: FC<ScrollPaginationProps> = ({
   onPage,
   loading = false,
   complete = false,
 }) => {
-  const [, theme] = useStyletron()
-  const ref = useRef<HTMLDivElement | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (complete) {
-      return
-    }
+    if (complete || loading || !ref.current) return
 
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && onPage()),
-      {
-        root: ref?.current,
-        rootMargin: '0px',
-        threshold: 1.0,
-      },
-    )
-
-    if (!ref.current) {
-      return
-    }
-
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) onPage()
+    })
     observer.observe(ref.current)
 
-    return () => {
-      if (!ref.current) {
-        return
-      }
-      observer.unobserve(ref.current)
-    }
-  }, [complete, ref.current])
+    return () => observer.disconnect()
+  }, [complete, loading, onPage])
 
   return (
-    <Block
-      display="flex"
-      justifyContent="center"
-      padding={theme.sizing.scale600}
-      ref={ref}
-    >
-      {loading && <Spinner $size={theme.sizing.scale800} />}
-    </Block>
+    <div className={styles.sentinel} ref={ref}>
+      {loading && <Spinner />}
+    </div>
   )
 }

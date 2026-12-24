@@ -1,33 +1,22 @@
-import { useEffect, FC } from 'react'
+import { FC, useEffect } from 'react'
 import { useRouter } from 'next/router'
-import { Block } from 'baseui/block'
-import { Spinner } from 'baseui/spinner'
 import { useAuth } from '../components/Authenticator'
+import { Spinner } from '../components/ui/Spinner'
+import styles from './recipe/Recipe.module.css'
 
 const Logout: FC = () => {
   const router = useRouter()
-  const auth = useAuth()
+  const { logout } = useAuth()
 
   useEffect(() => {
-    auth.logout().then(() => {
-      router.push('/', '/', {
-        shallow: false,
-      })
-    })
+    logout().then(() => router.push('/'))
+    // Runs once, when the page opens
   }, [])
 
   return (
-    <Block display="grid" gridTemplateColumns="1fr">
-      <Block
-        $style={{ height: '100%' }}
-        display="flex"
-        flex="1 0 100%"
-        alignItems="center"
-        justifyContent="center"
-      >
-        <Spinner />
-      </Block>
-    </Block>
+    <div className={styles.loading}>
+      <Spinner size={48} />
+    </div>
   )
 }
 
