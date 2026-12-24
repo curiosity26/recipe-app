@@ -45,7 +45,13 @@ export const DrawerForm: FC<DrawerFormProps> = ({ id, ...drawerProps }) => {
   const updateRecipe = useUpdateRecipe()
 
   return (
-    <Drawer {...drawerProps}>
+    <Drawer
+      {...drawerProps}
+      onClose={(args) => {
+        // Escape is also used to leave a dropdown; don't discard the form
+        if (args.closeSource !== CLOSE_SOURCE.escape) drawerProps.onClose(args)
+      }}
+    >
       <Formik<
         Partial<Exclude<Recipe, '__typename' | 'createdAt' | 'updatedAt'>>
       >

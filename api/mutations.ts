@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { remove } from 'aws-amplify/storage'
 import {
   Category,
   CreateCategoryMutation,
@@ -19,6 +20,7 @@ import {
   updateRecipe,
 } from '../graphql/mutations'
 import { request } from './client'
+import { imagePath } from './images'
 import { buildSearchText } from './searchText'
 
 export const useCreateCategory = () => {
@@ -148,6 +150,13 @@ export const useDeleteRecipe = () => {
         await request<DeleteRecipeMutation>(deleteRecipe, {
           input,
         })
+
+      if (deleteRecipeResult?.image) {
+        // The recipe is already gone, so a leftover file isn't worth an error
+        await remove({ path: imagePath(deleteRecipeResult.image) }).catch(
+          console.error,
+        )
+      }
 
       return deleteRecipeResult
     },
