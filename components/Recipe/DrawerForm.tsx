@@ -1,6 +1,5 @@
-import { FC, useId, useMemo } from 'react'
+import { FC, useId, useMemo, useState } from 'react'
 import { Form, Formik, useField } from 'formik'
-import * as Yup from 'yup'
 import { CookTimeUnit, Recipe, Step, Unit } from '../../api'
 import { useCreateRecipe, useUpdateRecipe } from '../../api/mutations'
 import { useGetRecipe, useListCategories } from '../../api/queries'
@@ -14,15 +13,14 @@ import { TagInput } from '../ui/TagInput'
 import { cookMethodLabels } from './cookMethods'
 import { IngredientsField } from './IngredientsField'
 import { StepsField } from './StepsField'
+import { cleanRecipe, recipeSchema } from './validation'
 import styles from './DrawerForm.module.css'
-
-const validationSchema = Yup.object({
-  title: Yup.string().required('Recipe title is required'),
-})
 
 const blankRecipe = {
   ingredients: [{ measurement: 1, unit: Unit.CUP, description: '' }],
   steps: [{ order: 0, instruction: '' }],
+  prepTimeUnit: CookTimeUnit.MINUTES,
+  cookTimeUnit: CookTimeUnit.MINUTES,
 } as Recipe
 
 const cookMethods = Object.entries(cookMethodLabels).map(([id, label]) => ({
@@ -92,10 +90,12 @@ const TimeField: FC<{
   readonly name: 'prepTime' | 'cookTime'
   readonly label: string
 }> = ({ name, label }) => {
-  const [{ value }, , { setValue }] = useField<string>(`${name}Unit`)
+  const [{ value }, { touched, error }, { setValue }] = useField<string>(
+    `${name}Unit`,
+  )
 
   return (
-    <Field label={label}>
+    <Field label={label} error={touched && error}>
       <div className={styles.time}>
         <TextField
           name={name}
@@ -107,24 +107,12 @@ const TimeField: FC<{
         <Select
           aria-label={`${label} unit`}
           options={timeUnits}
-          value={value ?? CookTimeUnit.MINUTES}
+          value={value}
           onChange={(next) => setValue(next)}
         />
       </div>
     </Field>
   )
-}
-
-/** The API rejects empty text for numbers, so a cleared box means "not set". */
-const cleaned = (recipe: Recipe): Recipe => {
-  const numberOrNull = (value: unknown) => (value === '' ? null : value)
-
-  return {
-    ...recipe,
-    servings: numberOrNull(recipe.servings),
-    prepTime: numberOrNull(recipe.prepTime),
-    cookTime: numberOrNull(recipe.cookTime),
-  } as Recipe
 }
 
 export type DrawerFormProps = {
@@ -137,12 +125,16 @@ export const DrawerForm: FC<DrawerFormProps> = ({ id, isOpen, onClose }) => {
   const { data: recipe, isError } = useGetRecipe(id)
   const createRecipe = useCreateRecipe()
   const updateRecipe = useUpdateRecipe()
+  const [uploading, setUploading] = useState(false)
 
   const initialValues = useMemo<Recipe>(
     () =>
       recipe
         ? {
             ...recipe,
+            // Older recipes may have no unit; their page shows minutes
+            prepTimeUnit: recipe.prepTimeUnit ?? CookTimeUnit.MINUTES,
+            cookTimeUnit: recipe.cookTimeUnit ?? CookTimeUnit.MINUTES,
             // The API doesn't promise an order
             steps: [...(recipe.steps ?? [])]
               .sort((a, b) => a.order - b.order)
@@ -172,22 +164,22 @@ export const DrawerForm: FC<DrawerFormProps> = ({ id, isOpen, onClose }) => {
         <Formik<Recipe>
           initialValues={id ? initialValues : blankRecipe}
           enableReinitialize
-          validationSchema={validationSchema}
+          validationSchema={recipeSchema}
           onSubmit={async (values, { setStatus }) => {
             setStatus(undefined)
             try {
               await (id
-                ? updateRecipe.mutateAsync(cleaned(values))
-                : createRecipe.mutateAsync(cleaned(values)))
+                ? updateRecipe.mutateAsync(cleanRecipe(values))
+                : createRecipe.mutateAsync(cleanRecipe(values)))
               onClose()
             } catch {
               setStatus('The recipe could not be saved. Please try again.')
             }
           }}
         >
-          {({ isSubmitting, status }) => (
+          {({ isSubmitting, isValid, status, submitCount }) => (
             <Form>
-              <ImageField name="image" />
+              <ImageField name="image" onUploading={setUploading} />
               <TextField name="title" label="Title" required autoFocus />
               <TextareaField name="description" label="Description" />
               <CategoryField />
@@ -203,9 +195,18 @@ export const DrawerForm: FC<DrawerFormProps> = ({ id, isOpen, onClose }) => {
               />
               <IngredientsField />
               <StepsField />
-              <FormError>{status}</FormError>
-              <Button type="submit" fill isPending={isSubmitting}>
-                {id ? 'Update' : 'Create'}
+              <FormError>
+                {submitCount > 0 && !isValid
+                  ? 'Not saved yet: please fix the fields marked in red.'
+                  : status}
+              </FormError>
+              <Button
+                type="submit"
+                fill
+                isPending={isSubmitting}
+                isDisabled={uploading}
+              >
+                {uploading ? 'Uploading photo...' : id ? 'Update' : 'Create'}
               </Button>
             </Form>
           )}

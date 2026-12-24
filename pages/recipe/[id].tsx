@@ -58,7 +58,10 @@ const RecipePage: FC = () => {
     [
       'Cook Time',
       recipe.cookTime &&
-        formatTime(recipe.cookTime, recipe.cookTimeUnit ?? CookTimeUnit.HOURS),
+        formatTime(
+          recipe.cookTime,
+          recipe.cookTimeUnit ?? CookTimeUnit.MINUTES,
+        ),
     ],
   ].filter(([, value]) => value)
 

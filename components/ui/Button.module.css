@@ -70,3 +70,8 @@
 .fill {
   width: 100%;
 }
+
+.button:disabled {
+  background: var(--fill);
+  color: #a6a6a6;
+}

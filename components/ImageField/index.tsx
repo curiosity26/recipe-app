@@ -13,7 +13,11 @@ import { Button } from '../ui/Button'
 import styles from './ImageField.module.css'
 
 /** Shows the photo, or an upload area when there isn't one. */
-export const ImageField: FC<{ readonly name: string }> = ({ name }) => {
+export const ImageField: FC<{
+  readonly name: string
+  /** Saving mid-upload would lose the photo, so the form waits. */
+  readonly onUploading: (uploading: boolean) => void
+}> = ({ name, onUploading }) => {
   const [{ value }, , { setValue }] = useField<string | null>(name)
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -29,6 +33,7 @@ export const ImageField: FC<{ readonly name: string }> = ({ name }) => {
     const key = `${crypto.randomUUID()}.${file.name.split('.').pop()}`
     setError(null)
     setProgress(0)
+    onUploading(true)
 
     try {
       await uploadData({
@@ -46,6 +51,7 @@ export const ImageField: FC<{ readonly name: string }> = ({ name }) => {
       setError('The photo could not be uploaded. Please try again.')
     } finally {
       setProgress(null)
+      onUploading(false)
     }
   }
 

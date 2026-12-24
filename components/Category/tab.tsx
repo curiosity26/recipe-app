@@ -14,7 +14,7 @@ import { ConfirmDelete, Drawer } from '../ui/Dialog'
 import { FormError, TextField } from '../ui/Field'
 
 const validationSchema = Yup.object({
-  name: Yup.string().required('Category name is required'),
+  name: Yup.string().trim().required('Category name is required'),
 })
 
 export const CategoriesTab: FC = () => {
@@ -49,7 +49,8 @@ export const CategoriesTab: FC = () => {
         <Formik
           initialValues={{ name: active?.name ?? '' }}
           validationSchema={validationSchema}
-          onSubmit={async ({ name }, { setStatus }) => {
+          onSubmit={async (values, { setStatus }) => {
+            const name = values.name.trim()
             setStatus(undefined)
             try {
               await (active?.id
